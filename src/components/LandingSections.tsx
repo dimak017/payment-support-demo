@@ -26,7 +26,7 @@ export function LandingSections({ locale }: { locale: Locale }) {
   ]
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-5 px-4 py-6">
+    <div className="mx-auto w-full max-w-6xl space-y-5 px-4 pt-5 pb-6">
       <section className="rounded-2xl border border-slate-200/90 bg-card p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-5">
         <h2 className="text-xl font-bold tracking-[-0.02em] text-navy text-balance sm:text-2xl">{tl(locale, 'howTitle')}</h2>
         <div className="mt-4 md:hidden">

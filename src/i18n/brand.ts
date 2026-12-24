@@ -9,7 +9,6 @@ export interface BrandCopy {
   point2: string
   point3: string
   trust: string
-  privateNote: string
   requisites: string
   contacts: string
   innLabel: string
@@ -25,7 +24,6 @@ export const brandCopy: Record<Locale, BrandCopy> = {
     point2: 'Помощь в подготовке заявлений и обращений',
     point3: 'Сопровождение при взаимодействии с ведомствами',
     trust: 'Внимание к каждой ситуации • Конфиденциальность • Понятный порядок действий',
-    privateNote: 'Частный сервис сопровождения — не является госорганом',
     requisites: 'Реквизиты компании (задаются в настройках)',
     contacts: 'Телефон / Telegram / WhatsApp (демо)',
     innLabel: 'ИНН',
@@ -39,7 +37,6 @@ export const brandCopy: Record<Locale, BrandCopy> = {
     point2: 'Aide à la préparation des demandes et des recours',
     point3: 'Accompagnement dans les échanges avec les administrations',
     trust: 'Attention à chaque situation • Confidentialité • Démarches claires',
-    privateNote: 'Service privé d’accompagnement — n’est pas un organisme d’État',
     requisites: 'Coordonnées de la société (à renseigner dans les paramètres)',
     contacts: 'Téléphone / Telegram / WhatsApp (démo)',
     innLabel: 'INN',
@@ -53,7 +50,6 @@ export const brandCopy: Record<Locale, BrandCopy> = {
     point2: 'Help preparing applications and requests',
     point3: 'Support when dealing with the authorities',
     trust: 'Attention to every situation • Confidentiality • A clear sequence of steps',
-    privateNote: 'A private support service — not a government body',
     requisites: 'Company details (set in settings)',
     contacts: 'Phone / Telegram / WhatsApp (demo)',
     innLabel: 'INN',
@@ -67,7 +63,6 @@ export const brandCopy: Record<Locale, BrandCopy> = {
     point2: 'Fanampiana amin’ny fanomanana fangatahana sy taratasy',
     point3: 'Fanohanana rehefa mifandray amin’ny sampan-draharaha',
     trust: 'Fijerena ny toe-javatra tsirairay • Tsiambaratelo • Dingana mazava',
-    privateNote: 'Serivisy manokana fanohanana — tsy sampan-draharaham-panjakana',
     requisites: 'Mombamomba ny orinasa (apetraka ao amin’ny fikirakirana)',
     contacts: 'Telefaonina / Telegram / WhatsApp (demo)',
     innLabel: 'INN',

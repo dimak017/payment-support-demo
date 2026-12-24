@@ -41,10 +41,10 @@ function BrandHomeButton({
       aria-label={ariaLabel}
       className="group flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-xl py-1 text-left outline-none transition hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-navy"
     >
-      <LaurelShieldEmblem className="h-[42px] w-[42px] shrink-0 sm:h-11 sm:w-11" />
+      <LaurelShieldEmblem className="h-10 w-10 shrink-0 sm:h-11 sm:w-11" />
       <span className="min-w-0">
         <span className="block truncate text-[13px] font-semibold tracking-[-0.02em] text-white sm:text-sm">{name}</span>
-        <span className="mt-0.5 hidden truncate text-[10px] font-medium tracking-[0.01em] text-[#E6C97A]/md:block">
+        <span className="mt-0.5 hidden truncate text-[10px] font-medium tracking-[0.01em] text-[#E6C97A] md:block">
           {tagline}
         </span>
       </span>
@@ -228,21 +228,21 @@ function Shell() {
         </div>
       </header>
       {family && demoPreview ? (
-        <div className="border-b border-[#E6C97A]/60 bg-[#FFFBF0] px-3 py-2.5 text-[#8A6615]">
+        <div className="border-b border-[#E6C97A]/60 bg-[#FFFBF0] px-3 py-2 text-[#8A6615]">
           <div className="mx-auto flex max-w-6xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm font-medium leading-snug">{ta(locale, 'demoBar')}</p>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-nowrap">
               <button
                 type="button"
                 onClick={() => stopPreview()}
-                className="inline-flex h-10 items-center rounded-xl border border-[#D4B263] bg-white px-4 text-sm font-semibold text-[#8A6615]"
+                className="inline-flex h-10 items-center whitespace-nowrap rounded-xl border border-[#D4B263] bg-white px-4 text-sm font-semibold text-[#8A6615]"
               >
                 {ta(locale, 'demoBackHome')}
               </button>
               <button
                 type="button"
                 onClick={() => exitDemoToRegister()}
-                className="inline-flex h-10 items-center rounded-xl bg-ok px-4 text-sm font-semibold text-white"
+                className="inline-flex h-10 items-center whitespace-nowrap rounded-xl bg-ok px-4 text-sm font-semibold text-white"
               >
                 {ta(locale, 'demoRegister')}
               </button>
