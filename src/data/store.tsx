@@ -17,7 +17,11 @@ interface StoreValue {
   selectedCase: CaseFile | undefined
   familyCase: CaseFile | undefined
   familyAccount: FamilyAccount | undefined
+  homeSurface: boolean
+  homeTick: number
   setRole: (role: Role) => void
+  goHome: () => void
+  openCabinet: () => void
   setLocale: (locale: Locale) => void
   suggestLocaleFromDial: (dial: string) => void
   previewCountryLocale: (country: string) => void
@@ -58,6 +62,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AppState>(() => withDetectedLocale(caseRepository.load()))
   const [localeManual, setLocaleManual] = useState(() => Boolean(readManualLocale()))
   const [today, setToday] = useState(() => new Date().toISOString().slice(0, 10))
+  const [homeSurface, setHomeSurface] = useState(false)
+  const [homeTick, setHomeTick] = useState(0)
 
   useEffect(() => {
     caseRepository.save(state)
@@ -76,13 +82,38 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       state.accounts.find((item) => item.id === state.session.accountId) ??
       state.accounts.find((item) => item.caseId === state.session.previewCaseId)
     const familyCaseId = state.session.previewCaseId ?? familyAccount?.caseId
+    const openCabinet = () => setHomeSurface(false)
+    const goHome = () => {
+      commit((prev) => {
+        let next = repo.setRole(prev, 'family')
+        if (next.session.previewCaseId) next = repo.stopPreview(next)
+        return next
+      })
+      // Signed-in home is already the landing: only scroll. Auth screens always remount to welcome.
+      const onSignedInHome =
+        state.role === 'family' && homeSurface && Boolean(state.session.accountId) && !state.session.previewCaseId
+      if (onSignedInHome) {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+        return
+      }
+      setHomeSurface(true)
+      setHomeTick((tick) => tick + 1)
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
     return {
       state,
       today,
       selectedCase: state.cases.find((item) => item.id === state.selectedCaseId),
       familyCase: familyCaseId ? state.cases.find((item) => item.id === familyCaseId) : undefined,
       familyAccount,
-      setRole: (role) => commit((prev) => repo.setRole(prev, role)),
+      homeSurface,
+      homeTick,
+      setRole: (role) => {
+        commit((prev) => repo.setRole(prev, role))
+        if (role === 'family') openCabinet()
+      },
+      goHome,
+      openCabinet,
       localeManual,
       setLocale: (locale) => {
         saveManualLocale(locale)
@@ -109,7 +140,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         commit((prev) => repo.setLocale(prev, detected.locale))
       },
       selectCase: (caseId) => commit((prev) => repo.selectCase(prev, caseId)),
-      resetDemo: () => setState(withDetectedLocale(caseRepository.reset())),
+      resetDemo: () => {
+        setHomeSurface(false)
+        setState(withDetectedLocale(caseRepository.reset()))
+      },
       uploadDocument: (caseId, documentId, file) => commit((prev) => repo.uploadDocument(prev, caseId, documentId, file)),
       sendFamilyMessage: (caseId, text) => commit((prev) => repo.sendFamilyMessage(prev, caseId, text, prev.locale)),
       addExtraStep: (caseId, input) => commit((prev) => repo.addExtraStep(prev, caseId, input, ACTOR)),
@@ -131,22 +165,30 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       authenticateFamily: (channel, contact, purpose) => {
         const result = repo.authenticateFamily(state, channel, contact, purpose)
         setState(result.state)
+        if (!result.error) setHomeSurface(false)
         return result.error ?? null
       },
       loginByTrack: (trackNumber) => {
         const result = repo.loginByTrack(state, trackNumber)
         setState(result.state)
+        if (!result.error) setHomeSurface(false)
         return !result.error
       },
       saveQuestionnaire: (profile, step) => commit((prev) => repo.saveQuestionnaire(prev, profile, step)),
       completeQuestionnaire: (profile) =>
         commit((prev) => repo.completeQuestionnaire(repo.saveQuestionnaire(prev, profile, 3))),
       updateFamilyProfile: (profile) => commit((prev) => repo.updateFamilyProfile(prev, profile)),
-      logoutFamily: () => commit((prev) => repo.logoutFamily(prev)),
-      startPreview: (caseId) => commit((prev) => repo.startPreview(prev, caseId)),
+      logoutFamily: () => {
+        setHomeSurface(false)
+        commit((prev) => repo.logoutFamily(prev))
+      },
+      startPreview: (caseId) => {
+        setHomeSurface(false)
+        commit((prev) => repo.startPreview(prev, caseId))
+      },
       stopPreview: () => commit((prev) => repo.stopPreview(prev)),
     }
-  }, [state, today, localeManual])
+  }, [state, today, localeManual, homeSurface, homeTick])
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
 }

@@ -1,19 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
+import { AlertTriangle, Briefcase, Eye, FileWarning, Percent, Wallet, type LucideIcon } from 'lucide-react'
 import {
-  Bar,
-  BarChart,
-  CartesianGrid,
   Cell,
   Pie,
   PieChart,
   ResponsiveContainer,
   Tooltip,
-  XAxis,
-  YAxis,
 } from 'recharts'
 import { useStore } from '../data/store'
 import { formatDate, formatDateTime } from '../lib/dates'
-import { formatRub, splitAmount } from '../lib/money'
+import { formatRub, formatRubCompact, splitAmount } from '../lib/money'
 import { documentTitle, stepTitle } from '../lib/labels'
 import { hasExtraSteps, isOverdue, remainingDays } from '../lib/progress'
 import { COUNTRY_LANGUAGE_GROUPS } from '../i18n/detectLanguage'
@@ -49,8 +45,8 @@ export function AdminPanel() {
 
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-10rem)] w-full max-w-6xl flex-col lg:flex-row">
-      <aside className="border-b border-line bg-card px-4 py-3 lg:w-56 lg:border-b-0 lg:border-r">
-        <div className="grid grid-cols-3 gap-2 lg:grid-cols-1">
+      <aside className="border-b border-line bg-card px-4 py-3 lg:w-56 lg:border-b-0 lg:border-r lg:py-4">
+        <div className="flex h-10 items-stretch rounded-xl bg-slate-200/60 p-1 lg:h-auto lg:flex-col lg:gap-1">
           <NavBtn active={view === 'dashboard'} onClick={() => { setView('dashboard'); setOpenCaseId(null) }} label="Дашборд" />
           <NavBtn active={view === 'cases'} onClick={() => { setView('cases'); setOpenCaseId(null) }} label="Дела" />
           <NavBtn active={view === 'settings'} onClick={() => { setView('settings'); setOpenCaseId(null) }} label="Настройки" />
@@ -76,11 +72,48 @@ function NavBtn({ active, onClick, label }: { active: boolean; onClick: () => vo
     <button
       type="button"
       onClick={onClick}
-      className={`min-h-12 rounded-2xl px-3 text-base font-semibold ${active ? 'bg-navy text-white' : 'bg-paper text-navy'}`}
+      className={`flex flex-1 items-center justify-center rounded-lg px-2 text-sm font-semibold transition-colors lg:w-full lg:min-h-10 ${
+        active ? 'bg-white text-navy shadow-sm' : 'text-slate-600 hover:text-navy'
+      }`}
     >
       {label}
     </button>
   )
+}
+
+function waitingOnRu(waitingOn: CaseFile['waitingOn']): string {
+  if (waitingOn === 'family') return 'Семья'
+  if (waitingOn === 'authority') return 'Ведомство'
+  if (waitingOn === 'closed') return 'Архив'
+  return 'Бюро'
+}
+
+function stepProgress(item: CaseFile) {
+  const done = item.steps.filter((step) => step.status === 'done').length
+  const total = item.steps.length
+  return { done, total, pct: total ? Math.round((done / total) * 100) : 0 }
+}
+
+function CaseRemainingBadge({ item, today }: { item: CaseFile; today: string }) {
+  if (item.status === 'closed') {
+    return <span className="shrink-0 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">Закрыто</span>
+  }
+  const days = remainingDays(item, today)
+  if (isOverdue(item, today)) {
+    return (
+      <span className="shrink-0 rounded-md bg-red-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-red-700" title="Просрочен текущий этап">
+        {days} дн.
+      </span>
+    )
+  }
+  if (hasExtraSteps(item) || days <= 14) {
+    return (
+      <span className="shrink-0 rounded-md bg-amber-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-amber-800" title={hasExtraSteps(item) ? 'Есть допшаги' : 'Скоро дедлайн'}>
+        {days} дн.
+      </span>
+    )
+  }
+  return <span className="shrink-0 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-slate-700">{days} дн.</span>
 }
 
 function Dashboard({ onOpen }: { onOpen: (id: string) => void }) {
@@ -109,7 +142,13 @@ function Dashboard({ onOpen }: { onOpen: (id: string) => void }) {
       const label = active ? stepTitle(active, 'ru') : 'Без этапа'
       counts.set(label, (counts.get(label) ?? 0) + 1)
     }
-    return [...counts.entries()].map(([name, value]) => ({ name, value }))
+    return [...counts.entries()]
+      .map(([name, value]) => ({
+        name,
+        short: name.length > 18 ? `${name.slice(0, 16)}…` : name,
+        value,
+      }))
+      .sort((a, b) => b.value - a.value)
   }, [open])
 
   const byCountry = COUNTRIES.map((code) => ({
@@ -117,45 +156,88 @@ function Dashboard({ onOpen }: { onOpen: (id: string) => void }) {
     value: state.cases.filter((item) => item.country === code).length,
   }))
 
+  const nearest = useMemo(() => {
+    return [...open]
+      .sort((a, b) => remainingDays(a, today) - remainingDays(b, today))
+      .slice(0, 4)
+  }, [open, today])
+
   return (
-    <div className="space-y-5">
-      <h1 className="font-serif text-3xl text-navy">Дашборд</h1>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        <Kpi label="Дел в работе" value={String(open.length)} />
-        <Kpi label="Ждут документы от семьи" value={String(waitingDocs.length)} />
-        <Kpi label="С допшагами / задержкой" value={String(delayed.length)} />
-        <Kpi label="Получено по делам (демо)" value={formatRub(received, 'ru-RU')} />
-        <Kpi label="Расчётная комиссия (демо)" value={formatRub(commission, 'ru-RU')} />
-        <Kpi label="Средний срок закрытия" value={`${avgClose} дн.`} />
+    <div className="space-y-4">
+      <h1 className="text-xl font-bold tracking-[-0.02em] text-navy sm:text-2xl">Дашборд</h1>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <Kpi
+          label="Дел в работе"
+          value={String(open.length)}
+          icon={Briefcase}
+          iconClassName="bg-blue-100 text-blue-700"
+        />
+        <Kpi
+          label="Ждут документы"
+          value={String(waitingDocs.length)}
+          icon={FileWarning}
+          iconClassName="bg-amber-100 text-amber-700"
+        />
+        <Kpi
+          label="С допшагами / задержкой"
+          value={String(delayed.length)}
+          icon={AlertTriangle}
+          iconClassName="bg-orange-100 text-orange-700"
+        />
+        <Kpi
+          label="Получено"
+          value={formatRubCompact(received, 'ru-RU')}
+          icon={Wallet}
+          iconClassName="bg-emerald-100 text-emerald-700"
+          valueClassName="text-lg whitespace-nowrap sm:text-xl"
+          title={formatRub(received, 'ru-RU')}
+        />
+        <Kpi
+          label={`Комиссия ${state.settings.commissionPercent}%`}
+          value={formatRubCompact(commission, 'ru-RU')}
+          icon={Percent}
+          iconClassName="bg-slate-100 text-slate-700"
+          valueClassName="text-lg whitespace-nowrap sm:text-xl"
+          title={formatRub(commission, 'ru-RU')}
+          className="col-span-2 lg:col-span-1"
+        />
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-3xl border border-line bg-card p-4">
-          <h2 className="text-lg font-semibold text-navy">Воронка по этапам</h2>
-          <div className="mt-3 h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={funnel}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#D8E1EC" />
-                <XAxis dataKey="name" hide />
-                <YAxis allowDecimals={false} />
-                <Tooltip />
-                <Bar dataKey="value" fill="#163A6B" radius={[8, 8, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+      <p className="text-xs text-slate-500 sm:text-sm">
+        Средний срок закрытия: <span className="font-semibold tabular-nums text-slate-700">{avgClose} дн.</span>
+      </p>
+      <div className="grid gap-3 lg:grid-cols-2">
+        <section className="rounded-2xl border border-slate-200/90 bg-card p-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-4">
+          <h2 className="text-sm font-semibold text-navy sm:text-base">Воронка по этапам</h2>
+          <div className="mt-3 space-y-2.5">
+            {funnel.length === 0 ? (
+              <p className="text-sm text-slate-500">Нет открытых дел</p>
+            ) : (
+              funnel.map((item) => {
+                const max = Math.max(...funnel.map((row) => row.value), 1)
+                const width = Math.max(8, Math.round((item.value / max) * 100))
+                return (
+                  <div key={item.name} className="min-w-0">
+                    <div className="mb-1 flex items-baseline justify-between gap-2">
+                      <p className="truncate text-xs font-medium text-slate-700 sm:text-sm" title={item.name}>
+                        {item.name}
+                      </p>
+                      <span className="shrink-0 text-xs font-bold tabular-nums text-navy">{item.value}</span>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+                      <div className="h-full rounded-full bg-navy" style={{ width: `${width}%` }} />
+                    </div>
+                  </div>
+                )
+              })
+            )}
           </div>
-          <ul className="mt-2 space-y-1 text-sm text-graphite">
-            {funnel.map((item) => (
-              <li key={item.name}>
-                {item.name}: {item.value}
-              </li>
-            ))}
-          </ul>
         </section>
-        <section className="rounded-3xl border border-line bg-card p-4">
-          <h2 className="text-lg font-semibold text-navy">Разбивка по странам</h2>
-          <div className="mt-3 h-64">
+        <section className="hidden rounded-2xl border border-slate-200/90 bg-card p-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:block sm:p-4 lg:hidden xl:block">
+          <h2 className="text-sm font-semibold text-navy sm:text-base">Разбивка по странам</h2>
+          <div className="mt-2 h-48">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
-                <Pie data={byCountry} dataKey="value" nameKey="name" outerRadius={90} label>
+                <Pie data={byCountry} dataKey="value" nameKey="name" outerRadius={64} label={({ percent }) => `${Math.round((percent ?? 0) * 100)}%`}>
                   {byCountry.map((item, index) => (
                     <Cell key={item.name} fill={PIE_COLORS[index % PIE_COLORS.length]} />
                   ))}
@@ -166,20 +248,26 @@ function Dashboard({ onOpen }: { onOpen: (id: string) => void }) {
           </div>
         </section>
       </div>
-      <section className="rounded-3xl border border-line bg-card p-4">
-        <h2 className="text-lg font-semibold text-navy">Ближайшие дела</h2>
-        <div className="mt-3 grid gap-2">
-          {open.slice(0, 4).map((item) => (
+      <section className="rounded-2xl border border-slate-200/90 bg-card p-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-4">
+        <h2 className="text-sm font-semibold text-navy sm:text-base">Ближайшие дела</h2>
+        <div className="mt-2 grid gap-2">
+          {nearest.map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => onOpen(item.id)}
-              className="flex min-h-12 items-center justify-between rounded-2xl bg-paper px-3 text-left"
+              className={`flex min-h-10 items-center justify-between gap-2 rounded-xl px-3 text-left transition-colors ${
+                isOverdue(item, today)
+                  ? 'bg-red-50 hover:bg-red-100/80'
+                  : hasExtraSteps(item) || remainingDays(item, today) <= 14
+                    ? 'bg-amber-50 hover:bg-amber-100/80'
+                    : 'bg-slate-50 hover:bg-slate-100'
+              }`}
             >
-              <span className="font-semibold text-navy">
-                {item.trackNumber} · {item.familyName}
+              <span className="truncate text-sm font-semibold text-navy">
+                <span className="tabular-nums">{item.trackNumber}</span> · {item.familyName}
               </span>
-              <span className="text-sm text-graphite">{remainingDays(item, today)} дн.</span>
+              <CaseRemainingBadge item={item} today={today} />
             </button>
           ))}
         </div>
@@ -188,12 +276,56 @@ function Dashboard({ onOpen }: { onOpen: (id: string) => void }) {
   )
 }
 
-function Kpi({ label, value }: { label: string; value: string }) {
+function Kpi({
+  label,
+  value,
+  icon: Icon,
+  iconClassName,
+  valueClassName,
+  className,
+  title,
+}: {
+  label: string
+  value: string
+  icon: LucideIcon
+  iconClassName: string
+  valueClassName?: string
+  className?: string
+  title?: string
+}) {
   return (
-    <article className="rounded-3xl border border-line bg-card p-4">
-      <p className="text-sm text-graphite">{label}</p>
-      <p className="mt-2 font-serif text-2xl text-navy">{value}</p>
+    <article
+      className={`rounded-2xl border border-slate-200/90 bg-card p-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)] ${className ?? ''}`}
+      title={title}
+    >
+      <div className={`mb-2 flex h-8 w-8 items-center justify-center rounded-lg ${iconClassName}`}>
+        <Icon className="h-4 w-4" aria-hidden />
+      </div>
+      <p className="text-xs leading-tight text-slate-500">{label}</p>
+      <p className={`mt-0.5 font-bold tabular-nums text-xl text-slate-900 sm:text-2xl ${valueClassName ?? ''}`}>{value}</p>
     </article>
+  )
+}
+
+function FilterChip({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean
+  onClick: () => void
+  children: string
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`h-8 shrink-0 whitespace-nowrap rounded-lg px-3 text-xs font-semibold sm:text-sm ${
+        active ? 'bg-navy text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+      }`}
+    >
+      {children}
+    </button>
   )
 }
 
@@ -207,6 +339,7 @@ function CaseList({ onOpen }: { onOpen: (id: string) => void }) {
   const [overdueOnly, setOverdueOnly] = useState(false)
   const [closedOnly, setClosedOnly] = useState(false)
   const [creating, setCreating] = useState(false)
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const managers = [...new Set(state.cases.map((item) => item.manager))]
   const stages = [...new Set(state.settings.templateSteps.map((item) => item.key))]
 
@@ -223,89 +356,176 @@ function CaseList({ onOpen }: { onOpen: (id: string) => void }) {
     return true
   })
 
+  const selectFilters = (
+    <>
+      <select value={country} onChange={(e) => setCountry(e.target.value)} className="h-10 w-full rounded-xl border border-slate-200/90 bg-card px-3 text-sm">
+        <option value="">Все страны</option>
+        {COUNTRIES.map((code) => (
+          <option key={code} value={code}>
+            {COUNTRY_RU[code]}
+          </option>
+        ))}
+      </select>
+      <select value={manager} onChange={(e) => setManager(e.target.value)} className="h-10 w-full rounded-xl border border-slate-200/90 bg-card px-3 text-sm">
+        <option value="">Все менеджеры</option>
+        {managers.map((item) => (
+          <option key={item}>{item}</option>
+        ))}
+      </select>
+      <select value={stage} onChange={(e) => setStage(e.target.value)} className="h-10 w-full rounded-xl border border-slate-200/90 bg-card px-3 text-sm">
+        <option value="">Все этапы</option>
+        {stages.map((key) => (
+          <option key={key} value={key}>
+            {stepTitle({ id: key, templateKey: key, status: 'pending', plannedDays: 0, isExtra: false }, 'ru')}
+          </option>
+        ))}
+      </select>
+    </>
+  )
+
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-serif text-3xl text-navy">Все дела</h1>
-        <button type="button" onClick={() => setCreating(true)} className="min-h-12 rounded-2xl bg-navy px-4 font-semibold text-white">
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-xl font-bold tracking-[-0.02em] text-navy sm:text-2xl">Все дела</h1>
+        <button type="button" onClick={() => setCreating(true)} className="h-10 whitespace-nowrap rounded-xl bg-navy px-4 text-sm font-semibold text-white">
           + Новое дело
         </button>
       </div>
-      <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-4">
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Трек-номер или семья" className="min-h-12 rounded-2xl border border-line bg-card px-3" />
-        <select value={country} onChange={(e) => setCountry(e.target.value)} className="min-h-12 rounded-2xl border border-line bg-card px-3">
-          <option value="">Все страны</option>
-          {COUNTRIES.map((code) => (
-            <option key={code} value={code}>
-              {COUNTRY_RU[code]}
-            </option>
-          ))}
-        </select>
-        <select value={manager} onChange={(e) => setManager(e.target.value)} className="min-h-12 rounded-2xl border border-line bg-card px-3">
-          <option value="">Все менеджеры</option>
-          {managers.map((item) => (
-            <option key={item}>{item}</option>
-          ))}
-        </select>
-        <select value={stage} onChange={(e) => setStage(e.target.value)} className="min-h-12 rounded-2xl border border-line bg-card px-3">
-          <option value="">Все этапы</option>
-          {stages.map((key) => (
-            <option key={key} value={key}>
-              {stepTitle({ id: key, templateKey: key, status: 'pending', plannedDays: 0, isExtra: false }, 'ru')}
-            </option>
-          ))}
-        </select>
+      <input
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="Трек-номер или семья"
+        className="h-10 w-full rounded-xl border border-slate-200/90 bg-card px-3 text-sm"
+      />
+      <div className="space-y-2">
+        <div className="flex flex-wrap gap-2">
+          <FilterChip active={extraOnly} onClick={() => setExtraOnly((v) => !v)}>
+            С допшагами
+          </FilterChip>
+          <FilterChip active={overdueOnly} onClick={() => setOverdueOnly((v) => !v)}>
+            Просрочено
+          </FilterChip>
+          <FilterChip active={closedOnly} onClick={() => setClosedOnly((v) => !v)}>
+            Закрытые
+          </FilterChip>
+          <button
+            type="button"
+            onClick={() => setFiltersOpen((v) => !v)}
+            className="h-8 whitespace-nowrap rounded-lg border border-slate-200/90 bg-card px-3 text-xs font-semibold text-navy md:hidden"
+          >
+            Ещё {filtersOpen ? '▴' : '▾'}
+          </button>
+        </div>
       </div>
-      <div className="flex flex-wrap gap-3 text-sm">
-        <label className="flex items-center gap-2">
-          <input type="checkbox" checked={extraOnly} onChange={(e) => setExtraOnly(e.target.checked)} /> С допшагами
-        </label>
-        <label className="flex items-center gap-2">
-          <input type="checkbox" checked={overdueOnly} onChange={(e) => setOverdueOnly(e.target.checked)} /> Просрочено
-        </label>
-        <label className="flex items-center gap-2">
-          <input type="checkbox" checked={closedOnly} onChange={(e) => setClosedOnly(e.target.checked)} /> Закрытые
-        </label>
+      <div className={`grid gap-2 md:grid-cols-3 ${filtersOpen ? '' : 'hidden md:grid'}`}>{selectFilters}</div>
+      <div className="space-y-2 md:hidden">
+        {filtered.map((item) => {
+          const active = item.steps.find((step) => step.status === 'active')
+          const { done, total, pct } = stepProgress(item)
+          const stageLabel = active ? stepTitle(active, 'ru') : item.status === 'closed' ? 'Закрыто' : '—'
+          return (
+            <article
+              key={item.id}
+              className="rounded-2xl border border-slate-200/90 bg-card p-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-bold tabular-nums text-navy">
+                    {item.trackNumber}
+                    <span className="font-semibold text-slate-500"> · {COUNTRY_RU[item.country]}</span>
+                  </p>
+                  <p className="truncate text-sm text-slate-700">{item.familyName}</p>
+                </div>
+                <CaseRemainingBadge item={item} today={today} />
+              </div>
+              <div className="mt-2 space-y-1.5">
+                <p className="truncate text-xs text-slate-600">{stageLabel}</p>
+                <div className="h-1 overflow-hidden rounded-full bg-slate-100">
+                  <div className="h-full rounded-full bg-navy transition-all" style={{ width: `${pct}%` }} />
+                </div>
+                <p className="text-xs text-slate-500">
+                  {done}/{total} · сейчас у {waitingOnRu(item.waitingOn)} · {item.manager}
+                </p>
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => onOpen(item.id)}
+                  className="h-10 whitespace-nowrap rounded-xl border border-navy bg-white px-2 text-xs font-semibold text-navy sm:text-sm"
+                >
+                  Открыть дело
+                </button>
+                <button
+                  type="button"
+                  onClick={() => startPreview(item.id)}
+                  className="inline-flex h-10 items-center justify-center gap-1 whitespace-nowrap rounded-xl bg-navy px-2 text-xs font-semibold text-white sm:text-sm"
+                >
+                  <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  Как семья
+                </button>
+              </div>
+            </article>
+          )
+        })}
       </div>
-      <div className="overflow-x-auto rounded-3xl border border-line bg-card">
+      <div className="hidden overflow-x-auto rounded-2xl border border-slate-200/90 bg-card shadow-[0_1px_2px_rgba(15,23,42,0.04)] md:block">
         <table className="min-w-full text-left text-sm">
-          <thead className="bg-paper text-graphite">
+          <thead className="bg-slate-50 text-xs text-slate-500">
             <tr>
-              <th className="px-3 py-3">Дело</th>
-              <th className="px-3 py-3">Страна</th>
-              <th className="px-3 py-3">Ведёт</th>
-              <th className="px-3 py-3">Сейчас у</th>
-              <th className="px-3 py-3">Этап</th>
-              <th className="px-3 py-3">Осталось</th>
-              <th className="px-3 py-3">Кабинет</th>
+              <th className="whitespace-nowrap px-3 py-2.5 font-semibold">Дело</th>
+              <th className="whitespace-nowrap px-3 py-2.5 font-semibold">Страна</th>
+              <th className="whitespace-nowrap px-3 py-2.5 font-semibold">Ведёт</th>
+              <th className="whitespace-nowrap px-3 py-2.5 font-semibold">Сейчас у</th>
+              <th className="whitespace-nowrap px-3 py-2.5 font-semibold">Этап</th>
+              <th className="whitespace-nowrap px-3 py-2.5 font-semibold">Осталось</th>
+              <th className="whitespace-nowrap px-3 py-2.5 font-semibold">Действия</th>
             </tr>
           </thead>
           <tbody>
             {filtered.map((item) => {
               const active = item.steps.find((step) => step.status === 'active')
+              const { done, total, pct } = stepProgress(item)
               return (
-                <tr key={item.id} className="border-t border-line">
-                  <td className="px-3 py-3">
-                    <button type="button" onClick={() => onOpen(item.id)} className="font-semibold text-info">
+                <tr key={item.id} className="border-t border-slate-100">
+                  <td className="whitespace-nowrap px-3 py-2.5">
+                    <button type="button" onClick={() => onOpen(item.id)} className="font-semibold tabular-nums text-info">
                       {item.trackNumber}
                     </button>
-                    <div>{item.familyName}</div>
+                    <div className="text-slate-600">{item.familyName}</div>
                   </td>
-                  <td className="px-3 py-3">{COUNTRY_RU[item.country]}</td>
-                  <td className="px-3 py-3">{item.manager}</td>
-                  <td className="px-3 py-3">
-                    {item.waitingOn === 'family' ? 'Семья' : item.waitingOn === 'authority' ? 'Ведомство' : item.waitingOn === 'closed' ? 'Архив' : 'Бюро'}
+                  <td className="whitespace-nowrap px-3 py-2.5">{COUNTRY_RU[item.country]}</td>
+                  <td className="whitespace-nowrap px-3 py-2.5">{item.manager}</td>
+                  <td className="whitespace-nowrap px-3 py-2.5">{waitingOnRu(item.waitingOn)}</td>
+                  <td className="max-w-[14rem] px-3 py-2.5">
+                    <p className="truncate">{active ? stepTitle(active, 'ru') : item.status === 'closed' ? 'Закрыто' : '—'}</p>
+                    <div className="mt-1 h-1 overflow-hidden rounded-full bg-slate-100">
+                      <div className="h-full rounded-full bg-navy" style={{ width: `${pct}%` }} />
+                    </div>
+                    <p className="mt-0.5 text-[11px] text-slate-500">
+                      {done}/{total}
+                    </p>
                   </td>
-                  <td className="px-3 py-3">{active ? stepTitle(active, 'ru') : item.status === 'closed' ? 'Закрыто' : '—'}</td>
-                  <td className="px-3 py-3">{remainingDays(item, today)} дн.</td>
-                  <td className="px-3 py-3">
-                    <button
-                      type="button"
-                      onClick={() => startPreview(item.id)}
-                      className="min-h-12 rounded-2xl bg-navy px-3 text-sm font-semibold text-white"
-                    >
-                      Открыть кабинет глазами семьи
-                    </button>
+                  <td className="whitespace-nowrap px-3 py-2.5">
+                    <CaseRemainingBadge item={item} today={today} />
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-2.5">
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => onOpen(item.id)}
+                        className="h-9 whitespace-nowrap rounded-lg border border-navy px-3 text-xs font-semibold text-navy"
+                      >
+                        Открыть
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => startPreview(item.id)}
+                        className="inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-lg bg-navy px-3 text-xs font-semibold text-white"
+                      >
+                        <Eye className="h-3.5 w-3.5" aria-hidden />
+                        Как семья
+                      </button>
+                    </div>
                   </td>
                 </tr>
               )
@@ -332,8 +552,8 @@ function NewCaseModal({
 
   return (
     <div className="fixed inset-0 z-30 flex items-end bg-navy/50 p-4 sm:items-center sm:justify-center">
-      <div className="w-full max-w-lg rounded-3xl bg-card p-5">
-        <h2 className="font-serif text-2xl text-navy">Новое дело</h2>
+      <div className="w-full max-w-lg rounded-2xl bg-card p-5">
+        <h2 className="text-xl font-bold tracking-[-0.02em] text-navy">Новое дело</h2>
         <div className="mt-4 grid gap-3">
           <input value={familyName} onChange={(e) => setFamilyName(e.target.value)} className="min-h-12 rounded-2xl border border-line px-3" placeholder="Семья" />
           <input value={contactName} onChange={(e) => setContactName(e.target.value)} className="min-h-12 rounded-2xl border border-line px-3" placeholder="Контакт" />
@@ -379,7 +599,7 @@ function CaseManage({ caseId, onBack }: { caseId: string; onBack: () => void }) 
       </button>
       <div>
         <p className="text-sm font-semibold text-info">{caseFile.trackNumber}</p>
-        <h1 className="font-serif text-3xl text-navy">
+        <h1 className="text-2xl font-bold tracking-[-0.02em] text-navy">
           {caseFile.familyName} · {COUNTRY_RU[caseFile.country]}
         </h1>
         <p className="text-graphite">
@@ -388,12 +608,13 @@ function CaseManage({ caseId, onBack }: { caseId: string; onBack: () => void }) 
         <button
           type="button"
           onClick={() => startPreview(caseFile.id)}
-          className="mt-3 min-h-12 w-full rounded-2xl bg-navy px-4 font-semibold text-white sm:w-auto"
+          className="mt-3 inline-flex h-10 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-navy px-4 text-sm font-semibold text-white sm:w-auto"
         >
-          Открыть кабинет глазами семьи
+          <Eye className="h-4 w-4" aria-hidden />
+          Как семья
         </button>
       </div>
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+      <div className="flex h-10 items-stretch rounded-xl bg-slate-200/60 p-1 md:grid md:h-auto md:grid-cols-4 md:gap-1">
         <NavBtn active={tab === 'tracker'} onClick={() => setTab('tracker')} label="Трекер" />
         <NavBtn active={tab === 'documents'} onClick={() => setTab('documents')} label="Документы" />
         <NavBtn active={tab === 'payments'} onClick={() => setTab('payments')} label="Выплаты" />
@@ -435,7 +656,7 @@ function TrackerAdmin({ caseFile }: { caseFile: CaseFile }) {
         </button>
       </div>
       {caseFile.steps.map((step) => (
-        <article key={step.id} className={`rounded-3xl border p-4 ${step.isExtra ? 'border-warn-line bg-warn-soft' : 'border-line bg-card'}`}>
+        <article key={step.id} className={`rounded-2xl border p-4 ${step.isExtra ? 'border-warn-line bg-warn-soft' : 'border-line bg-card'}`}>
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <p className="text-lg font-semibold text-navy">{stepTitle(step, 'ru')}</p>
@@ -490,8 +711,8 @@ function TrackerAdmin({ caseFile }: { caseFile: CaseFile }) {
       ))}
       {open ? (
         <div className="fixed inset-0 z-30 flex items-end bg-navy/50 p-4 sm:items-center sm:justify-center">
-          <div className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-3xl bg-card p-5">
-            <h2 className="font-serif text-2xl text-navy">Нестандартный шаг</h2>
+          <div className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl bg-card p-5">
+            <h2 className="text-xl font-bold tracking-[-0.02em] text-navy">Нестандартный шаг</h2>
             <div className="mt-4 grid gap-3">
               <label className="text-sm">
                 После какого шага
@@ -561,7 +782,7 @@ function DocumentsAdmin({ caseFile }: { caseFile: CaseFile }) {
   return (
     <div className="space-y-3">
       {caseFile.documents.map((doc) => (
-        <article key={doc.id} className="rounded-3xl border border-line bg-card p-4">
+        <article key={doc.id} className="rounded-2xl border border-line bg-card p-4">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <h3 className="text-lg font-semibold text-navy">{documentTitle(doc, 'ru')}</h3>
             <span className="rounded-full bg-paper px-3 py-1 text-sm">{DOC_STATUS_RU[doc.status]}</span>
@@ -600,7 +821,7 @@ function DocumentsAdmin({ caseFile }: { caseFile: CaseFile }) {
           </div>
         </article>
       ))}
-      <div className="rounded-3xl border border-line bg-card p-4">
+      <div className="rounded-2xl border border-line bg-card p-4">
         <input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="Новый обязательный документ" className="min-h-12 w-full rounded-2xl border border-line px-3" />
         <button
           type="button"
@@ -625,7 +846,7 @@ function PaymentsAdmin({ caseFile }: { caseFile: CaseFile }) {
   return (
     <div className="space-y-4">
       {caseFile.payments.map((branch) => (
-        <article key={branch.kind} className="rounded-3xl border border-line bg-card p-4">
+        <article key={branch.kind} className="rounded-2xl border border-line bg-card p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-lg font-semibold text-navy">{PAY_RU[branch.kind]}</h3>
             <select
@@ -708,7 +929,7 @@ function PaymentsAdmin({ caseFile }: { caseFile: CaseFile }) {
           Закрыть дело и сформировать архив
         </button>
       ) : (
-        <div className="rounded-3xl border border-ok bg-ok-soft p-4">
+        <div className="rounded-2xl border border-ok bg-ok-soft p-4">
           <p className="font-semibold text-ok">Архив сформирован</p>
           {caseFile.archive ? (
             <ul className="mt-2 space-y-1 text-sm">
@@ -731,7 +952,7 @@ function ChatAdmin({ caseFile }: { caseFile: CaseFile }) {
 
   return (
     <div className="space-y-4">
-      <section className="rounded-3xl border border-line bg-card p-4">
+      <section className="rounded-2xl border border-line bg-card p-4">
         <h2 className="text-lg font-semibold text-navy">Уведомление клиенту</h2>
         <p className="mt-1 text-sm text-graphite">Демо-имитация WhatsApp / Telegram / Email. Сообщение сохраняется в ленте дела.</p>
         <div className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4">
@@ -759,7 +980,7 @@ function ChatAdmin({ caseFile }: { caseFile: CaseFile }) {
           Отправить уведомление
         </button>
       </section>
-      <section className="rounded-3xl border border-line bg-card p-4">
+      <section className="rounded-2xl border border-line bg-card p-4">
         <h2 className="text-lg font-semibold text-navy">Лента</h2>
         <div className="mt-3 space-y-2">
           {caseFile.messages.map((message) => (
@@ -773,7 +994,7 @@ function ChatAdmin({ caseFile }: { caseFile: CaseFile }) {
           ))}
         </div>
       </section>
-      <section className="rounded-3xl border border-line bg-card p-4">
+      <section className="rounded-2xl border border-line bg-card p-4">
         <h2 className="text-lg font-semibold text-navy">Журнал действий</h2>
         <div className="mt-3 space-y-2">
           {caseFile.audit.map((event) => (
@@ -801,8 +1022,8 @@ function SettingsScreen() {
 
   return (
     <div className="space-y-5">
-      <h1 className="font-serif text-3xl text-navy">Настройки</h1>
-      <section className="rounded-3xl border border-line bg-card p-4">
+      <h1 className="text-2xl font-bold tracking-[-0.02em] text-navy">Настройки</h1>
+      <section className="rounded-2xl border border-line bg-card p-4">
         <h2 className="text-lg font-semibold text-navy">Реквизиты компании</h2>
         <p className="mt-1 text-sm text-graphite">Поля пустые, пока не выбрано юрлицо. После сохранения они появятся в подвале кабинета.</p>
         <div className="mt-3 grid gap-2">
@@ -820,7 +1041,7 @@ function SettingsScreen() {
           Сохранить реквизиты
         </button>
       </section>
-      <section className="rounded-3xl border border-line bg-card p-4">
+      <section className="rounded-2xl border border-line bg-card p-4">
         <h2 className="text-lg font-semibold text-navy">Автоопределение языка по стране</h2>
         <p className="mt-1 text-sm text-muted">
           Без внешних GeoIP-сервисов. Приоритет: ручной выбор → код страны с сервера или `?country=MG` → часовой пояс и язык браузера → английский.
@@ -887,7 +1108,7 @@ function SettingsScreen() {
           </button>
         </div>
       </section>
-      <section className="rounded-3xl border border-line bg-card p-4">
+      <section className="rounded-2xl border border-line bg-card p-4">
         <h2 className="text-lg font-semibold text-navy">Процент комиссии</h2>
         <p className="mt-1 text-sm text-graphite">Пересчитывается во всех демо-делах сразу после сохранения.</p>
         <div className="mt-3 flex gap-2">
@@ -901,7 +1122,7 @@ function SettingsScreen() {
           </button>
         </div>
       </section>
-      <section className="rounded-3xl border border-line bg-card p-4">
+      <section className="rounded-2xl border border-line bg-card p-4">
         <h2 className="text-lg font-semibold text-navy">Базовые этапы для новых дел</h2>
         <div className="mt-3 space-y-2">
           {steps.map((step, index) => (
@@ -928,7 +1149,7 @@ function SettingsScreen() {
           Сохранить шаблон
         </button>
       </section>
-      <section className="rounded-3xl border border-line bg-card p-4">
+      <section className="rounded-2xl border border-line bg-card p-4">
         <h2 className="text-lg font-semibold text-navy">Роли доступа</h2>
         <div className="mt-3 overflow-x-auto">
           <table className="min-w-full text-left text-sm">
@@ -960,7 +1181,7 @@ function SettingsScreen() {
           </table>
         </div>
       </section>
-      <section className="rounded-3xl border border-remain-line bg-remain p-4">
+      <section className="rounded-2xl border border-remain-line bg-remain p-4">
         <h2 className="text-lg font-semibold text-navy">Памятка для боевого запуска</h2>
         <p className="mt-2 text-base text-graphite">
           Для боевого запуска сервер и БД размещаются в РФ (152-ФЗ). Слой данных прототипа изолирован: сейчас состояние хранится в браузере, позже те же сущности переносятся в PostgreSQL и файловое хранилище S3 на Timeweb Cloud.

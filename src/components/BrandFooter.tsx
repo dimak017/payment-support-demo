@@ -7,17 +7,22 @@ export function BrandFooter({ locale, company }: { locale: Locale; company: Comp
   const contacts = [company.phone, company.telegram, company.whatsapp].filter(Boolean).join(' · ')
 
   return (
-    <footer className="mt-8 border-t border-line bg-card px-4 py-6 text-center text-graphite">
-      <div className="mx-auto flex max-w-6xl flex-col items-center">
-        <WaveLogo className="h-10 w-10" tone="brand" />
-        <p className="mt-2 text-xs font-semibold tracking-[0.14em] text-navy">{copy.name}</p>
-        <p className="mt-3 text-sm text-muted">{copy.trust}</p>
-        <div className="mt-4 h-px w-40 bg-line" />
-        <p className="mt-4 text-base text-graphite">{company.legalName || copy.requisites}</p>
-        <p className="mt-1 text-sm text-muted">
-          {copy.innLabel}: {company.inn || '—'}
-        </p>
-        <p className="mt-2 text-base text-navy">{contacts || copy.contacts}</p>
+    <footer className="mt-6 border-t border-line bg-card px-4 py-4 text-graphite">
+      <div className="mx-auto flex max-w-6xl flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+        <div className="flex min-w-0 items-start gap-2">
+          <WaveLogo className="mt-0.5 h-7 w-7 shrink-0" tone="brand" />
+          <div className="min-w-0">
+            <p className="text-sm font-semibold tracking-[-0.02em] text-navy">{copy.nameShort}</p>
+            <p className="mt-0.5 text-xs leading-snug text-slate-500 text-pretty sm:max-w-md">{copy.trust}</p>
+          </div>
+        </div>
+        <div className="min-w-0 text-xs leading-snug text-slate-500 sm:max-w-xs sm:text-right">
+          <p className="break-words">{company.legalName || copy.requisites}</p>
+          <p className="mt-0.5 break-words">
+            {copy.innLabel}: {company.inn || '—'}
+            {contacts ? ` · ${contacts}` : ` · ${copy.contacts}`}
+          </p>
+        </div>
       </div>
     </footer>
   )

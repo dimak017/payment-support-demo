@@ -6,6 +6,24 @@ export function formatRub(amount: number, localeTag: string): string {
   }).format(amount)
 }
 
+/** Compact amount for tight KPI cards, e.g. "19,36 млн ₽". */
+export function formatRubCompact(amount: number, localeTag: string): string {
+  const millions = amount / 1_000_000
+  const formatted = new Intl.NumberFormat(localeTag, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(millions)
+  const unit =
+    localeTag.startsWith('ru') || localeTag.startsWith('uk')
+      ? 'млн ₽'
+      : localeTag.startsWith('fr')
+        ? 'M ₽'
+        : localeTag.startsWith('mg')
+          ? 'tapitrisa ₽'
+          : 'M ₽'
+  return `${formatted} ${unit}`
+}
+
 export function formatFileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`

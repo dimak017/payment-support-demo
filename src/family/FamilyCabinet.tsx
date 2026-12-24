@@ -16,7 +16,7 @@ import {
 import { useStore } from '../data/store'
 import { ta } from '../i18n/authUi'
 import { tl } from '../i18n/landingUi'
-import { AuthFlow, ProfilePanel, Questionnaire } from './AuthFlow'
+import { AuthFlow, ProfilePanel, Questionnaire, SignedInHome } from './AuthFlow'
 import { localeTag, t, type MessageKey } from '../i18n/messages'
 import { tf } from '../i18n/familyUi'
 import { formatDate } from '../lib/dates'
@@ -51,15 +51,19 @@ function actionButtonLabel(action: FamilyAction, locale: Locale): string {
 }
 
 export function FamilyCabinet() {
-  const { state, familyCase, familyAccount } = useStore()
+  const { state, familyCase, familyAccount, homeSurface, homeTick } = useStore()
   const locale = state.locale
   const [tab, setTab] = useState<FamilyTab>('status')
   const [profileOpen, setProfileOpen] = useState(false)
   const preview = Boolean(state.session.previewCaseId)
 
-  if (!preview && !state.session.accountId) return <AuthFlow />
+  if (!preview && homeSurface) {
+    if (state.session.accountId) return <SignedInHome />
+    return <AuthFlow key={homeTick} resetToken={homeTick} />
+  }
+  if (!preview && !state.session.accountId) return <AuthFlow key={homeTick} resetToken={homeTick} />
   if (!preview && familyAccount && !familyAccount.caseId) return <Questionnaire />
-  if (!familyCase) return <AuthFlow />
+  if (!familyCase) return <AuthFlow key={homeTick} resetToken={homeTick} />
   if (profileOpen) return <ProfilePanel onClose={() => setProfileOpen(false)} />
 
   const selectedCase = familyCase
@@ -80,7 +84,7 @@ export function FamilyCabinet() {
         <div className="mb-4 flex items-center justify-between gap-3">
           <div>
             <p className="text-sm font-semibold tracking-wide text-info">{selectedCase.trackNumber}</p>
-            <h1 className="font-serif text-2xl text-navy sm:text-3xl">{selectedCase.familyName}</h1>
+            <h1 className="text-xl font-bold tracking-[-0.02em] text-navy sm:text-3xl">{selectedCase.familyName}</h1>
           </div>
           <button
             type="button"
@@ -102,7 +106,7 @@ export function FamilyCabinet() {
             <button
               type="button"
               onClick={() => setProfileOpen(true)}
-              className="mb-4 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-navy px-4 text-lg font-semibold text-white"
+              className="mb-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-navy px-4 text-base font-semibold text-white"
             >
               <UserRound size={22} />
               {ta(locale, 'profileTitle')}
@@ -143,7 +147,7 @@ function CaseAside({
   const tag = localeTag(locale)
   const active = currentStep(caseFile)
   return (
-    <section className="rounded-3xl border border-line bg-card p-4 shadow-sm">
+    <section className="rounded-2xl border border-line bg-card p-4 shadow-sm">
       <p className="text-sm font-semibold text-info">{tl(locale, 'sideSummary')}</p>
       <p className="mt-2 text-lg font-semibold text-navy">{caseFile.trackNumber}</p>
       <p className="text-base text-graphite">{caseFile.contactName}</p>
@@ -165,7 +169,7 @@ function CaseAside({
       <button
         type="button"
         onClick={onHelp}
-        className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-ok px-3 text-base font-semibold text-white"
+        className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-ok px-3 text-base font-semibold text-white"
       >
         <MessageCircle size={18} />
         {tl(locale, 'sideContact')}
@@ -189,7 +193,7 @@ function TabButton({
     <button
       type="button"
       onClick={onClick}
-      className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl px-0.5 text-[11px] font-semibold leading-tight sm:text-sm ${
+      className={`flex h-12 flex-col items-center justify-center gap-1 rounded-2xl px-0.5 text-[11px] font-semibold leading-tight sm:text-sm ${
         active ? 'bg-info-soft text-navy' : 'text-muted'
       }`}
     >
@@ -211,7 +215,7 @@ function ActionCard({
   const action = getFamilyAction(caseFile)
   if (action.kind === 'none') {
     return (
-      <section className="mb-4 rounded-3xl border border-ok bg-ok-soft px-4 py-4 shadow-sm">
+      <section className="mb-4 rounded-2xl border border-ok bg-ok-soft px-4 py-4 shadow-sm">
         <div className="flex items-start gap-3">
           <span className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-full bg-ok text-white">
             <Check size={22} />
@@ -243,7 +247,7 @@ function ActionCard({
 
   const reshoot = action.kind === 'reshoot'
   return (
-    <section className={`mb-4 rounded-3xl border px-4 py-4 shadow-sm ${reshoot ? 'border-bad bg-bad-soft' : 'border-warn-line bg-warn-soft'}`}>
+    <section className={`mb-4 rounded-2xl border px-4 py-4 shadow-sm ${reshoot ? 'border-bad bg-bad-soft' : 'border-warn-line bg-warn-soft'}`}>
       <div className="flex items-start gap-3">
         <span className={`mt-0.5 flex h-10 w-10 items-center justify-center rounded-full text-white ${reshoot ? 'bg-bad' : 'bg-warn'}`}>
           <AlertTriangle size={22} />
@@ -263,7 +267,7 @@ function ActionCard({
           <button
             type="button"
             onClick={() => onGo(action.kind === 'extra' ? 'status' : 'documents')}
-            className={`mt-4 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl px-4 text-lg font-semibold text-white ${
+            className={`mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl px-4 text-base font-semibold text-white ${
               reshoot ? 'bg-bad' : 'bg-ok'
             }`}
           >
@@ -287,7 +291,7 @@ function StatusTab({ caseFile, locale }: { caseFile: CaseFile; locale: Locale })
 
   return (
     <section>
-      <h2 className="font-serif text-2xl text-navy">{t(locale, 'progressTitle')}</h2>
+      <h2 className="text-xl font-bold tracking-[-0.02em] text-navy">{t(locale, 'progressTitle')}</h2>
       <ol className="mt-4 space-y-0">
         {caseFile.steps.map((step, index) => {
           const last = index === caseFile.steps.length - 1
@@ -355,7 +359,7 @@ function StatusTab({ caseFile, locale }: { caseFile: CaseFile; locale: Locale })
         <SummaryTile label={tf(locale, 'remainingShort')} value={`${left}`} unit={t(locale, 'daysUnit')} accent />
         <SummaryTile label={tf(locale, 'closeShort')} value={formatDate(closeDate, tag)} />
       </div>
-      <div className="mt-4 rounded-3xl border border-line bg-card p-4">
+      <div className="mt-4 rounded-2xl border border-line bg-card p-4">
         <p className="text-sm font-semibold uppercase tracking-wide text-info">{t(locale, 'nowHappening')}</p>
         <p className="mt-2 text-lg text-navy">
           {caseFile.status === 'closed'
@@ -371,10 +375,10 @@ function StatusTab({ caseFile, locale }: { caseFile: CaseFile; locale: Locale })
 
 function SummaryTile({ label, value, unit, accent }: { label: string; value: string; unit?: string; accent?: boolean }) {
   return (
-    <div className={`rounded-2xl px-2 py-3 text-center ${accent ? 'border border-remain-line bg-remain text-navy' : 'border border-line bg-card text-navy'}`}>
-      <p className="text-xs font-semibold text-muted">{label}</p>
-      <p className={`mt-1 font-bold leading-tight ${accent ? 'text-2xl text-navy' : 'text-lg'}`}>{value}</p>
-      {unit ? <p className="text-xs text-muted">{unit}</p> : null}
+    <div className={`rounded-2xl border border-slate-200/90 px-2 py-3 text-center shadow-[0_1px_2px_rgba(15,23,42,0.04)] ${accent ? 'border-remain-line bg-remain text-navy' : 'bg-card text-navy'}`}>
+      <p className="text-xs font-semibold text-slate-500">{label}</p>
+      <p className={`mt-1 font-bold tabular-nums leading-tight tracking-[-0.02em] ${accent ? 'text-2xl text-navy' : 'text-lg'}`}>{value}</p>
+      {unit ? <p className="text-xs text-slate-500">{unit}</p> : null}
     </div>
   )
 }
@@ -385,17 +389,17 @@ function DocumentsTab({ caseFile, locale }: { caseFile: CaseFile; locale: Locale
   return (
     <section className="space-y-5">
       <div>
-        <h2 className="font-serif text-2xl text-navy">{tf(locale, 'templatesShort')}</h2>
+        <h2 className="text-xl font-bold tracking-[-0.02em] text-navy">{tf(locale, 'templatesShort')}</h2>
         <p className="mt-1 text-base text-graphite">{t(locale, 'templatesHint')}</p>
         <div className="mt-3 grid gap-3">
           {TEMPLATES.map((key) => (
-            <article key={key} className="rounded-3xl border border-line bg-card p-4">
+            <article key={key} className="rounded-2xl border border-line bg-card p-4">
               <p className="text-lg font-semibold text-navy">{t(locale, key)}</p>
               <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <button
                   type="button"
                   onClick={() => setPreview(key)}
-                  className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-info px-4 text-lg font-semibold text-white"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-info px-4 text-base font-semibold text-white"
                 >
                   <FileText size={20} />
                   {t(locale, 'preview')}
@@ -403,7 +407,7 @@ function DocumentsTab({ caseFile, locale }: { caseFile: CaseFile; locale: Locale
                 <button
                   type="button"
                   onClick={() => downloadText(`${key}.txt`, `${t(locale, key)}\n\n${t(locale, `tplBody.${key.slice(4)}` as MessageKey)}`)}
-                  className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-navy px-4 text-lg font-semibold text-white"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-navy px-4 text-base font-semibold text-white"
                 >
                   <Download size={20} />
                   {tf(locale, 'btnDownload')}
@@ -414,7 +418,7 @@ function DocumentsTab({ caseFile, locale }: { caseFile: CaseFile; locale: Locale
         </div>
       </div>
       <div>
-        <h2 className="font-serif text-2xl text-navy">{tf(locale, 'yourDocs')}</h2>
+        <h2 className="text-xl font-bold tracking-[-0.02em] text-navy">{tf(locale, 'yourDocs')}</h2>
         <div className="mt-3 grid gap-3">
           {caseFile.documents.map((doc) => (
             <DocumentCard key={doc.id} caseId={caseFile.id} doc={doc} locale={locale} closed={caseFile.status === 'closed'} />
@@ -423,13 +427,13 @@ function DocumentsTab({ caseFile, locale }: { caseFile: CaseFile; locale: Locale
       </div>
       {preview ? (
         <div className="fixed inset-0 z-30 flex items-end bg-navy/50 p-4 sm:items-center sm:justify-center">
-          <div className="w-full max-w-lg rounded-3xl bg-card p-5">
-            <h3 className="font-serif text-2xl text-navy">{t(locale, preview)}</h3>
+          <div className="w-full max-w-lg rounded-2xl bg-card p-5">
+            <h3 className="text-xl font-bold tracking-[-0.02em] text-navy">{t(locale, preview)}</h3>
             <p className="mt-3 text-base leading-relaxed text-graphite">{t(locale, `tplBody.${preview.slice(4)}` as MessageKey)}</p>
             <button
               type="button"
               onClick={() => setPreview(null)}
-              className="mt-5 inline-flex min-h-14 w-full items-center justify-center rounded-2xl bg-navy text-lg font-semibold text-white"
+              className="mt-5 inline-flex h-12 w-full items-center justify-center rounded-xl bg-navy text-base font-semibold text-white"
             >
               {t(locale, 'close')}
             </button>
@@ -469,7 +473,7 @@ function DocumentCard({
   }
 
   return (
-    <article className="rounded-3xl border border-line bg-card p-4">
+    <article className="rounded-2xl border border-line bg-card p-4">
       <div className="flex items-start justify-between gap-3">
         <h3 className="text-lg font-semibold text-navy">{documentTitle(doc, locale)}</h3>
         <span className={`rounded-full px-3 py-1 text-sm font-semibold ${tone}`}>{t(locale, `docStatus.${doc.status}` as MessageKey)}</span>
@@ -515,7 +519,7 @@ function DocumentCard({
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
-              className={`inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl px-4 text-lg font-semibold text-white ${
+              className={`inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl px-4 text-base font-semibold text-white ${
                 doc.status === 'reshoot' ? 'bg-bad' : 'bg-ok'
               }`}
             >
@@ -525,7 +529,7 @@ function DocumentCard({
             <button
               type="button"
               onClick={() => document.getElementById(`file-${doc.id}`)?.click()}
-              className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-info px-4 text-lg font-semibold text-white"
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-info px-4 text-base font-semibold text-white"
             >
               <Upload size={22} />
               {tf(locale, 'btnUpload')}
@@ -543,7 +547,7 @@ function MoneyTab({ caseFile, locale }: { caseFile: CaseFile; locale: Locale }) 
   const tag = localeTag(locale)
   return (
     <section className="space-y-4">
-      <div className="rounded-3xl border border-line bg-card p-4">
+      <div className="rounded-2xl border border-line bg-card p-4">
         <h2 className="text-2xl font-semibold text-navy">{t(locale, 'accountTitle')}</h2>
         <p className="mt-2 text-base leading-relaxed text-muted">{tf(locale, 'moneyHint')}</p>
         <p className="mt-2 text-base leading-relaxed text-muted">{t(locale, 'accountBody')}</p>
@@ -552,7 +556,7 @@ function MoneyTab({ caseFile, locale }: { caseFile: CaseFile; locale: Locale }) 
         <PaymentCard key={branch.kind} branch={branch} locale={locale} tag={tag} percent={state.settings.commissionPercent} />
       ))}
       {caseFile.archive ? (
-        <div className="rounded-3xl border border-ok bg-ok-soft p-4">
+        <div className="rounded-2xl border border-ok bg-ok-soft p-4">
           <p className="text-lg font-semibold text-ok">{t(locale, 'paymentDone')}</p>
           <p className="mt-2 text-base text-graphite">
             {t(locale, 'toFamily')}: {formatRub(caseFile.archive.toFamilyTotal, tag)}
@@ -581,7 +585,7 @@ function PaymentCard({
 
   if (!branch.enabled) {
     return (
-      <article className="rounded-3xl border border-line bg-card p-4">
+      <article className="rounded-2xl border border-line bg-card p-4">
         <p className="text-lg font-semibold text-navy">{t(locale, `pay.${branch.kind}` as MessageKey)}</p>
         <p className="mt-1 text-sm font-semibold text-info">{t(locale, 'optional')}</p>
         <p className="mt-2 text-base text-graphite">{t(locale, 'notEnabled')}</p>
@@ -590,7 +594,7 @@ function PaymentCard({
   }
 
   return (
-    <article className="rounded-3xl border border-line bg-card p-4">
+    <article className="rounded-2xl border border-line bg-card p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-lg font-semibold text-navy">{t(locale, `pay.${branch.kind}` as MessageKey)}</p>
@@ -645,13 +649,13 @@ function HelpTab({ caseFile, locale }: { caseFile: CaseFile; locale: Locale }) {
 
   return (
     <section>
-      <h2 className="font-serif text-2xl text-navy">{t(locale, 'chatTitle')}</h2>
+      <h2 className="text-xl font-bold tracking-[-0.02em] text-navy">{t(locale, 'chatTitle')}</h2>
       <p className="mt-1 text-base text-graphite">{tf(locale, 'helpHint')}</p>
       <div className="mt-4 space-y-3">
         {messages.map((message) => (
           <article
             key={message.id}
-            className={`rounded-3xl px-4 py-3 ${message.from === 'family' ? 'ml-6 bg-info text-white' : 'mr-6 bg-card border border-line'}`}
+            className={`rounded-2xl px-4 py-3 ${message.from === 'family' ? 'ml-6 bg-info text-white' : 'mr-6 bg-card border border-line'}`}
           >
             <p className={`text-sm font-semibold ${message.from === 'family' ? 'text-white/80' : 'text-navy'}`}>
               {message.from === 'family' ? t(locale, 'you') : message.from === 'curator' ? t(locale, 'curator') : t(locale, 'system')}
@@ -679,7 +683,7 @@ function HelpTab({ caseFile, locale }: { caseFile: CaseFile; locale: Locale }) {
             sendFamilyMessage(caseFile.id, text.trim())
             setText('')
           }}
-          className="mt-3 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-ok px-4 text-lg font-semibold text-white"
+          className="mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-ok px-4 text-base font-semibold text-white"
         >
           <MessageCircle size={22} />
           {tf(locale, 'btnWrite')}

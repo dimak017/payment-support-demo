@@ -16,8 +16,8 @@ export interface BrandCopy {
 export const brandCopy: Record<Locale, BrandCopy> = {
   ru: {
     name: 'ЦЕНТР СОДЕЙСТВИЯ В ПОЛУЧЕНИИ ВЫПЛАТ',
-    nameShort: 'Центр содействия',
-    subtitle: 'Помощь иностранным гражданам и их семьям в оформлении выплат в Российской Федерации',
+    nameShort: 'Центр выплат',
+    subtitle: 'Помощь иностранным семьям в получении выплат в РФ',
     point1: 'Разбор вашей ситуации и документов',
     point2: 'Помощь в подготовке заявлений и обращений',
     point3: 'Сопровождение при взаимодействии с ведомствами',
@@ -28,8 +28,8 @@ export const brandCopy: Record<Locale, BrandCopy> = {
   },
   fr: {
     name: 'CENTRE D’ASSISTANCE POUR L’OBTENTION DES VERSEMENTS',
-    nameShort: 'Centre d’assistance',
-    subtitle: 'Aide aux ressortissants étrangers et à leurs familles pour constituer les dossiers de versements en Fédération de Russie',
+    nameShort: 'Centre des versements',
+    subtitle: 'Aide aux familles étrangères pour obtenir les versements en Russie',
     point1: 'Analyse de votre situation et de vos documents',
     point2: 'Aide à la préparation des demandes et des recours',
     point3: 'Accompagnement dans les échanges avec les administrations',
@@ -40,8 +40,8 @@ export const brandCopy: Record<Locale, BrandCopy> = {
   },
   en: {
     name: 'CENTER FOR ASSISTANCE IN OBTAINING PAYMENTS',
-    nameShort: 'Assistance center',
-    subtitle: 'Help for foreign citizens and their families with payment paperwork in the Russian Federation',
+    nameShort: 'Payments center',
+    subtitle: 'Help for foreign families obtaining payments in Russia',
     point1: 'Review of your situation and documents',
     point2: 'Help preparing applications and requests',
     point3: 'Support when dealing with the authorities',
@@ -52,8 +52,8 @@ export const brandCopy: Record<Locale, BrandCopy> = {
   },
   mg: {
     name: 'FOIBE FANAMPIANA AMIN’NY FAHAZOANA VOLA',
-    nameShort: 'Foibe fanampiana',
-    subtitle: 'Fanampiana ny vahiny sy ny fianakaviany amin’ny fandaminana fandoavam-bola ao amin’ny Federasiona Rosiana',
+    nameShort: 'Foibe vola',
+    subtitle: 'Fanampiana ny fianakaviana vahiny hahazo vola any Rosia',
     point1: 'Fijerena ny toe-javatra sy ny taratasinareo',
     point2: 'Fanampiana amin’ny fanomanana fangatahana sy taratasy',
     point3: 'Fanohanana rehefa mifandray amin’ny sampan-draharaha',

@@ -1,11 +1,11 @@
-import { useState } from 'react'
-import { Check, LogIn, UserPlus } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Check, Lock, LogIn, ShieldCheck, UserPlus } from 'lucide-react'
 import { LandingSections } from '../components/LandingSections'
-import { WaveLogo } from '../components/Logo'
 import { useStore } from '../data/store'
 import { ta } from '../i18n/authUi'
 import { brandCopy } from '../i18n/brand'
 import { tl } from '../i18n/landingUi'
+import { t } from '../i18n/messages'
 import type { AuthChannel, CountryCode, FamilyProfile, FamilyRelation, Locale } from '../types'
 import { EMPTY_PROFILE } from '../types'
 
@@ -20,7 +20,7 @@ const PHONE_CODES = [
 
 const COUNTRIES: CountryCode[] = ['MDG', 'CMR', 'SEN', 'NPL']
 
-export function AuthFlow() {
+export function AuthFlow({ resetToken = 0 }: { resetToken?: number }) {
   const { state, authenticateFamily, loginByTrack, suggestLocaleFromDial } = useStore()
   const locale = state.locale
   const [mode, setMode] = useState<'welcome' | 'register' | 'login'>('welcome')
@@ -33,6 +33,12 @@ export function AuthFlow() {
   const [error, setError] = useState('')
   const [showRegisterCta, setShowRegisterCta] = useState(false)
 
+  useEffect(() => {
+    setMode('welcome')
+    setError('')
+    setShowRegisterCta(false)
+  }, [resetToken])
+
   const contactValue = () => {
     if ((mode === 'login' ? loginKind : channel) === 'email') return email.trim()
     return `${dial}${phone.replace(/\D/g, '')}`
@@ -42,14 +48,29 @@ export function AuthFlow() {
     const active = purpose === 'login' ? loginKind : channel
     setShowRegisterCta(false)
     if (active === 'track') {
+      if (!track.trim()) {
+        setError(ta(locale, 'needTrack'))
+        return
+      }
       if (!loginByTrack(track)) {
         setError(ta(locale, 'notFound'))
         setShowRegisterCta(true)
       }
       return
     }
+    if (active === 'phone') {
+      if (phone.replace(/\D/g, '').length < 6) {
+        setError(ta(locale, 'needPhone'))
+        return
+      }
+    } else if (active === 'email') {
+      if (!email.trim() || !email.includes('@')) {
+        setError(ta(locale, 'needEmail'))
+        return
+      }
+    }
     const contact = contactValue()
-    if (!contact || (active === 'phone' && phone.replace(/\D/g, '').length < 6) || (active === 'email' && !contact.includes('@'))) {
+    if (!contact) {
       setError(ta(locale, 'needContact'))
       return
     }
@@ -71,40 +92,49 @@ export function AuthFlow() {
   return (
     <div>
       {mode === 'welcome' ? (
-        <section className="bg-paper text-graphite">
-          <div className="mx-auto grid max-w-6xl gap-4 px-4 py-5 lg:grid-cols-[1.15fr_0.85fr] lg:items-stretch lg:py-6">
-            <div className="order-2 rounded-3xl border border-line bg-card p-4 shadow-sm lg:order-1 lg:p-6">
-              <WaveLogo className="h-11 w-11" tone="brand" />
-              <p className="mt-3 text-xs font-semibold tracking-[0.14em] text-navy">{copy.name}</p>
-              <h1 className="mt-3 text-2xl font-semibold leading-tight text-navy lg:text-3xl">{copy.subtitle}</h1>
-              <ul className="mt-4 space-y-2">
-                {[copy.point1, copy.point2, copy.point3].map((point) => (
-                  <li key={point} className="flex items-start gap-2 text-sm text-graphite lg:text-base">
-                    <Check size={16} className="mt-1 shrink-0 text-ok" />
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
+        <section className="bg-[linear-gradient(165deg,#EEF3FA_0%,#FFFFFF_38%,#F4F7FB_72%,#EEF3FA_100%)] text-graphite">
+          <div className="mx-auto grid max-w-6xl gap-4 px-4 py-5 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-8 lg:py-8">
+            <div className="order-1 lg:order-1">
+              <span className="inline-flex rounded-lg bg-info-soft px-2.5 py-1 text-xs font-semibold text-info-ink">
+                {tl(locale, 'badgeOfficial')}
+              </span>
+              <h1 className="mt-3 text-2xl font-bold tracking-[-0.02em] text-navy sm:text-4xl">{copy.subtitle}</h1>
+              <p className="mt-2 max-w-xl text-sm text-muted sm:text-base">{copy.point1}. {copy.point2}.</p>
               <div className="mt-4 flex flex-wrap gap-2">
-                {[tl(locale, 'badgeOfficial'), tl(locale, 'badgeAccount'), tl(locale, 'badgeTracker'), tl(locale, 'badgeLangs')].map((badge) => (
-                  <span key={badge} className="rounded-full bg-info-soft px-3 py-1 text-xs font-semibold text-info-ink">
+                {[tl(locale, 'badgeAccount'), tl(locale, 'badgeTracker'), tl(locale, 'badgeLangs')].map((badge) => (
+                  <span key={badge} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-card px-3 py-1.5 text-xs font-semibold text-graphite">
+                    <Check size={12} className="text-ok" strokeWidth={2.5} />
                     {badge}
                   </span>
                 ))}
               </div>
+              <div className="mt-4 hidden gap-3 lg:grid lg:grid-cols-3">
+                {(
+                  [
+                    { title: tl(locale, 'factDocs'), hint: tl(locale, 'factDocsHint') },
+                    { title: tl(locale, 'factTrack'), hint: tl(locale, 'factTrackHint') },
+                    { title: tl(locale, 'factLangs'), hint: tl(locale, 'factLangsHint') },
+                  ] as const
+                ).map((fact) => (
+                  <div key={fact.title} className="rounded-2xl border border-slate-200/90 bg-card/90 px-3 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                    <p className="text-sm font-semibold text-graphite">{fact.title}</p>
+                    <p className="mt-0.5 text-xs leading-snug text-muted">{fact.hint}</p>
+                  </div>
+                ))}
+              </div>
             </div>
-            <section className="order-1 rounded-3xl border border-line bg-card p-4 text-graphite shadow-sm lg:order-2 lg:p-6">
-              <h2 className="font-serif text-3xl text-navy">{ta(locale, 'welcomeTitle')}</h2>
-              <p className="mt-2 text-base text-graphite">{tl(locale, 'timeHint')}</p>
+            <section className="order-2 rounded-2xl border border-slate-200/90 bg-card p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] lg:order-2 lg:p-5">
+              <h2 className="text-xl font-bold tracking-[-0.02em] text-navy">{ta(locale, 'welcomeTitle')}</h2>
+              <p className="mt-1 text-sm text-muted">{tl(locale, 'timeHint')}</p>
               <button
                 type="button"
                 onClick={() => {
                   setMode('register')
                   setError('')
                 }}
-                className="mt-5 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-ok px-4 text-lg font-semibold text-white"
+                className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-ok px-4 text-base font-semibold text-white"
               >
-                <UserPlus size={22} />
+                <UserPlus size={18} />
                 {ta(locale, 'register')}
               </button>
               <button
@@ -113,12 +143,21 @@ export function AuthFlow() {
                   setMode('login')
                   setError('')
                 }}
-                className="mt-3 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-navy px-4 text-lg font-semibold text-white"
+                className="mt-2 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-navy px-4 text-base font-semibold text-white"
               >
-                <LogIn size={22} />
+                <LogIn size={18} />
                 {ta(locale, 'login')}
               </button>
-              <p className="mt-4 text-sm text-graphite">{tl(locale, 'privacyShort')}</p>
+              <ul className="mt-4 space-y-2.5 border-t border-slate-100 pt-3">
+                <li className="flex items-start gap-2 text-xs leading-snug text-muted">
+                  <ShieldCheck size={14} className="mt-0.5 shrink-0 text-ok" aria-hidden />
+                  <span>{tl(locale, 'trustConsult')}</span>
+                </li>
+                <li className="flex items-start gap-2 text-xs leading-snug text-muted">
+                  <Lock size={14} className="mt-0.5 shrink-0 text-navy" aria-hidden />
+                  <span>{tl(locale, 'trustSafe')}</span>
+                </li>
+              </ul>
             </section>
           </div>
         </section>
@@ -128,9 +167,9 @@ export function AuthFlow() {
         {mode !== 'welcome' ? <PrivacyNote locale={locale} /> : null}
 
         {mode === 'register' || mode === 'login' ? (
-          <section className="mt-4 rounded-3xl border border-line bg-card p-4 shadow-sm lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 lg:p-6">
+          <section className="mt-4 rounded-2xl border border-line bg-card p-4 shadow-sm lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 lg:p-6">
             <div>
-            <h1 className="font-serif text-3xl text-navy">{mode === 'register' ? ta(locale, 'register') : ta(locale, 'login')}</h1>
+            <h1 className="text-2xl font-bold tracking-[-0.02em] text-navy">{mode === 'register' ? ta(locale, 'register') : ta(locale, 'login')}</h1>
             <div className="mt-4 grid gap-2">
               {(mode === 'login' ? (['phone', 'email', 'track'] as const) : (['phone', 'email'] as const)).map((item) => (
                 <button
@@ -141,7 +180,7 @@ export function AuthFlow() {
                     else if (item !== 'track') setChannel(item)
                     setError('')
                   }}
-                  className={`min-h-14 rounded-2xl px-4 text-lg font-semibold ${
+                  className={`h-12 rounded-2xl px-4 text-lg font-semibold ${
                     (mode === 'login' ? loginKind : channel) === item ? 'bg-navy text-white' : 'bg-paper text-navy'
                   }`}
                 >
@@ -155,7 +194,7 @@ export function AuthFlow() {
             {(mode === 'login' ? loginKind : channel) === 'phone' ? (
               <div className="mt-4">
                 <p className="text-base font-semibold text-navy">{ta(locale, 'countryCode')}</p>
-                <div className="mt-2 grid grid-cols-2 gap-2">
+                <div className="mt-2 grid grid-cols-3 gap-1.5 sm:grid-cols-3 sm:gap-2">
                   {PHONE_CODES.map((item) => (
                     <button
                       key={item.code}
@@ -164,9 +203,14 @@ export function AuthFlow() {
                         setDial(item.code)
                         suggestLocaleFromDial(item.code)
                       }}
-                      className={`min-h-12 rounded-2xl px-3 text-base font-semibold ${dial === item.code ? 'bg-navy text-white' : 'bg-paper text-navy'}`}
+                      className={`flex min-h-11 flex-col items-center justify-center rounded-xl px-1.5 py-1.5 text-center ${
+                        dial === item.code ? 'bg-navy text-white' : 'bg-paper text-navy'
+                      }`}
                     >
-                      {item.code} · {ta(locale, item.label)}
+                      <span className="text-sm font-bold tabular-nums leading-none">{item.code}</span>
+                      <span className="mt-0.5 max-w-full truncate text-[10px] font-medium leading-tight opacity-90 sm:text-xs">
+                        {ta(locale, item.label)}
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -176,7 +220,7 @@ export function AuthFlow() {
                     value={phone}
                     onChange={(event) => setPhone(event.target.value)}
                     inputMode="tel"
-                    className="mt-1 min-h-14 w-full rounded-2xl border-2 border-line bg-card px-4 text-lg"
+                    className="mt-1 h-12 w-full rounded-2xl border-2 border-line bg-card px-4 text-lg"
                   />
                 </label>
               </div>
@@ -189,7 +233,7 @@ export function AuthFlow() {
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   inputMode="email"
-                  className="mt-1 min-h-14 w-full rounded-2xl border-2 border-line bg-card px-4 text-lg"
+                  className="mt-1 h-12 w-full rounded-2xl border-2 border-line bg-card px-4 text-lg"
                 />
               </label>
             ) : null}
@@ -200,7 +244,7 @@ export function AuthFlow() {
                 <input
                   value={track}
                   onChange={(event) => setTrack(event.target.value)}
-                  className="mt-1 min-h-14 w-full rounded-2xl border-2 border-line bg-card px-4 text-lg"
+                  className="mt-1 h-12 w-full rounded-2xl border-2 border-line bg-card px-4 text-lg"
                 />
               </label>
             ) : null}
@@ -214,7 +258,7 @@ export function AuthFlow() {
                   setError('')
                   setShowRegisterCta(false)
                 }}
-                className="mt-3 inline-flex min-h-14 w-full items-center justify-center rounded-2xl bg-info px-4 text-lg font-semibold text-white"
+                className="mt-3 inline-flex h-12 w-full items-center justify-center rounded-xl bg-info px-4 text-base font-semibold text-white"
               >
                 {ta(locale, 'goRegister')}
               </button>
@@ -222,11 +266,11 @@ export function AuthFlow() {
             <button
               type="button"
               onClick={() => submitAuth(mode === 'register' ? 'register' : 'login')}
-              className="mt-4 inline-flex min-h-14 w-full items-center justify-center rounded-2xl bg-ok px-4 text-lg font-semibold text-white"
+              className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-xl bg-ok px-4 text-base font-semibold text-white"
             >
               {ta(locale, 'continue')}
             </button>
-            <button type="button" onClick={() => setMode('welcome')} className="mt-3 inline-flex min-h-14 w-full items-center justify-center rounded-2xl border-2 border-navy text-lg font-semibold text-navy">
+            <button type="button" onClick={() => setMode('welcome')} className="mt-3 inline-flex h-12 w-full items-center justify-center rounded-2xl border-2 border-navy text-lg font-semibold text-navy">
               {ta(locale, 'back')}
             </button>
             </div>
@@ -234,6 +278,66 @@ export function AuthFlow() {
         ) : null}
       </div>
       {mode === 'welcome' ? <LandingSections locale={locale} /> : null}
+    </div>
+  )
+}
+
+export function SignedInHome() {
+  const { state, familyAccount, familyCase, openCabinet } = useStore()
+  const locale = state.locale
+  const copy = brandCopy[locale]
+  const continueForm = Boolean(familyAccount && !familyAccount.caseId)
+
+  return (
+    <div>
+      <section className="bg-[linear-gradient(165deg,#EEF3FA_0%,#FFFFFF_38%,#F4F7FB_72%,#EEF3FA_100%)] text-graphite">
+        <div className="mx-auto grid max-w-6xl gap-4 px-4 py-5 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-8 lg:py-8">
+          <div className="order-1">
+            <span className="inline-flex rounded-lg bg-info-soft px-2.5 py-1 text-xs font-semibold text-info-ink">
+              {tl(locale, 'badgeOfficial')}
+            </span>
+            <h1 className="mt-3 text-2xl font-bold tracking-[-0.02em] text-navy sm:text-4xl">{copy.subtitle}</h1>
+            <p className="mt-2 max-w-xl text-sm text-muted sm:text-base">{t(locale, 'signedInHomeHint')}</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {[tl(locale, 'badgeAccount'), tl(locale, 'badgeTracker'), tl(locale, 'badgeLangs')].map((badge) => (
+                <span key={badge} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-card px-3 py-1.5 text-xs font-semibold text-graphite">
+                  <Check size={12} className="text-ok" strokeWidth={2.5} />
+                  {badge}
+                </span>
+              ))}
+            </div>
+          </div>
+          <section className="order-2 rounded-2xl border border-slate-200/90 bg-card p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] lg:p-5">
+            <h2 className="text-xl font-bold tracking-[-0.02em] text-navy">{ta(locale, 'welcomeTitle')}</h2>
+            {familyCase ? (
+              <p className="mt-2 text-sm font-semibold tabular-nums text-info">
+                {familyCase.trackNumber}
+                {familyAccount?.profile.fullName ? ` · ${familyAccount.profile.fullName}` : ''}
+              </p>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => openCabinet()}
+              className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-ok px-4 text-base font-semibold text-white"
+            >
+              <LogIn size={18} />
+              {continueForm ? t(locale, 'continueForm') : t(locale, 'openCabinet')}
+            </button>
+            <ul className="mt-4 space-y-2 border-t border-slate-100 pt-3">
+              <li className="flex items-start gap-2 text-xs leading-snug text-muted">
+                <ShieldCheck size={14} className="mt-0.5 shrink-0 text-ok" aria-hidden />
+                <span>{tl(locale, 'trustConsult')}</span>
+              </li>
+              <li className="flex items-start gap-2 text-xs leading-snug text-muted">
+                <Lock size={14} className="mt-0.5 shrink-0 text-navy" aria-hidden />
+                <span>{tl(locale, 'trustSafe')}</span>
+              </li>
+            </ul>
+            <p className="mt-3 text-xs text-muted">{tl(locale, 'privacyShort')}</p>
+          </section>
+        </div>
+      </section>
+      <LandingSections locale={locale} />
     </div>
   )
 }
@@ -260,7 +364,7 @@ export function Questionnaire() {
     <div className="mx-auto w-full max-w-6xl px-4 pb-8 pt-4">
       <PrivacyNote locale={locale} />
       <p className="mt-4 text-sm font-semibold text-info">{ta(locale, 'stepOf', { n: step })}</p>
-      <h1 className="font-serif text-3xl text-navy">{ta(locale, step === 1 ? 'step1' : step === 2 ? 'step2' : 'step3')}</h1>
+      <h1 className="text-2xl font-bold tracking-[-0.02em] text-navy">{ta(locale, step === 1 ? 'step1' : step === 2 ? 'step2' : 'step3')}</h1>
       <div className="mt-4 grid gap-3 lg:grid-cols-2">
         {step === 1 ? <ApplicantFields locale={locale} profile={profile} patch={patch} /> : null}
         {step === 2 ? <PassportFields locale={locale} profile={profile} patch={patch} /> : null}
@@ -268,7 +372,7 @@ export function Questionnaire() {
       </div>
       {error ? <p className="mt-3 text-base font-medium text-bad">{error}</p> : null}
       {step < 3 ? (
-        <button type="button" onClick={() => next((step + 1) as 2 | 3)} className="mt-4 inline-flex min-h-14 w-full items-center justify-center rounded-2xl bg-ok text-lg font-semibold text-white">
+        <button type="button" onClick={() => next((step + 1) as 2 | 3)} className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-xl bg-ok text-base font-semibold text-white">
           {ta(locale, 'saveContinue')}
         </button>
       ) : (
@@ -277,7 +381,7 @@ export function Questionnaire() {
           onClick={() => {
             completeQuestionnaire(profile)
           }}
-          className="mt-4 inline-flex min-h-14 w-full items-center justify-center rounded-2xl bg-ok text-lg font-semibold text-white"
+          className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-xl bg-ok text-base font-semibold text-white"
         >
           {ta(locale, 'finish')}
         </button>
@@ -290,13 +394,13 @@ export function Questionnaire() {
             setProfile(deferred)
             saveQuestionnaire(deferred, 3)
           }}
-          className="mt-3 inline-flex min-h-14 w-full items-center justify-center rounded-2xl bg-info text-lg font-semibold text-white"
+          className="mt-3 inline-flex h-12 w-full items-center justify-center rounded-xl bg-info text-base font-semibold text-white"
         >
           {ta(locale, 'fillLater')}
         </button>
       ) : null}
       {step > 1 ? (
-        <button type="button" onClick={() => saveQuestionnaire(profile, (step - 1) as 1 | 2)} className="mt-3 inline-flex min-h-14 w-full items-center justify-center rounded-2xl border-2 border-navy text-lg font-semibold text-navy">
+        <button type="button" onClick={() => saveQuestionnaire(profile, (step - 1) as 1 | 2)} className="mt-3 inline-flex h-12 w-full items-center justify-center rounded-2xl border-2 border-navy text-lg font-semibold text-navy">
           {ta(locale, 'back')}
         </button>
       ) : null}
@@ -317,7 +421,7 @@ export function ProfilePanel({ onClose }: { onClose: () => void }) {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pb-28 pt-4">
       <PrivacyNote locale={locale} />
-      <h1 className="mt-4 font-serif text-3xl text-navy">{ta(locale, 'profileTitle')}</h1>
+      <h1 className="mt-4 text-2xl font-bold tracking-[-0.02em] text-navy">{ta(locale, 'profileTitle')}</h1>
       <p className="mt-2 text-lg text-graphite">{ta(locale, 'profileHint')}</p>
       <div className="mt-4 grid gap-3 lg:grid-cols-2">
         <ApplicantFields locale={locale} profile={profile} patch={patch} />
@@ -343,12 +447,12 @@ export function ProfilePanel({ onClose }: { onClose: () => void }) {
           updateFamilyProfile(profile)
           setSaved(true)
         }}
-        className="mt-4 inline-flex min-h-14 w-full items-center justify-center rounded-2xl bg-ok text-lg font-semibold text-white"
+        className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-xl bg-ok text-base font-semibold text-white"
       >
         {ta(locale, 'saveProfile')}
       </button>
       {saved ? <p className="mt-2 text-base font-semibold text-ok">{ta(locale, 'saved')}</p> : null}
-      <button type="button" onClick={onClose} className="mt-3 inline-flex min-h-14 w-full items-center justify-center rounded-2xl border-2 border-navy text-lg font-semibold text-navy">
+      <button type="button" onClick={onClose} className="mt-3 inline-flex h-12 w-full items-center justify-center rounded-2xl border-2 border-navy text-lg font-semibold text-navy">
         {ta(locale, 'back')}
       </button>
       <button
@@ -357,7 +461,7 @@ export function ProfilePanel({ onClose }: { onClose: () => void }) {
           logoutFamily()
           onClose()
         }}
-        className="mt-3 inline-flex min-h-14 w-full items-center justify-center rounded-2xl bg-navy text-lg font-semibold text-white"
+        className="mt-3 inline-flex h-12 w-full items-center justify-center rounded-xl bg-navy text-base font-semibold text-white"
       >
         {ta(locale, 'logout')}
       </button>
@@ -373,7 +477,7 @@ function Field({ label, value, onChange, type = 'text' }: { label: string; value
   return (
     <label className="block text-base font-semibold text-navy">
       {label}
-      <input value={value} type={type} onChange={(event) => onChange(event.target.value)} className="mt-1 min-h-14 w-full rounded-2xl border-2 border-line bg-card px-4 text-lg font-normal" />
+      <input value={value} type={type} onChange={(event) => onChange(event.target.value)} className="mt-1 h-12 w-full rounded-2xl border-2 border-line bg-card px-4 text-lg font-normal" />
     </label>
   )
 }

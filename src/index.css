@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @theme {
@@ -8,7 +9,8 @@
   --color-muted: #475569;
   --color-paper: #f4f7fb;
   --color-card: #ffffff;
-  --color-line: #d8e1ec;
+  --color-soft: #eef3f9;
+  --color-line: #e2e8f0;
   --color-ok: #15803d;
   --color-ok-soft: #e8f6ee;
   --color-warn: #d97706;
@@ -19,12 +21,13 @@
   --color-bad: #b42318;
   --color-bad-soft: #fdecea;
   --color-info: #1d4ed8;
-  --color-info-soft: #dbeafe;
+  --color-info-soft: #ebf2fc;
   --color-info-ink: #1e40af;
   --color-remain: #eff6ff;
   --color-remain-line: #bfdbfe;
-  --font-serif: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 html,
@@ -39,6 +42,7 @@ body {
   color: var(--color-graphite);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 button,
@@ -58,5 +62,9 @@ button.bg-navy:hover {
 }
 
 .safe-bottom {
-  padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
