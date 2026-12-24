@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Check, Lock, LogIn, ShieldCheck, UserPlus } from 'lucide-react'
+import { Check, Eye, Lock, LogIn, ShieldCheck, UserPlus } from 'lucide-react'
+import { LaurelShieldEmblem } from '../components/Emblems'
 import { LandingSections } from '../components/LandingSections'
 import { useStore } from '../data/store'
 import { ta } from '../i18n/authUi'
@@ -21,7 +22,8 @@ const PHONE_CODES = [
 const COUNTRIES: CountryCode[] = ['MDG', 'CMR', 'SEN', 'NPL']
 
 export function AuthFlow({ resetToken = 0 }: { resetToken?: number }) {
-  const { state, authenticateFamily, loginByTrack, suggestLocaleFromDial } = useStore()
+  const { state, authenticateFamily, loginByTrack, suggestLocaleFromDial, startDemoPreview, consumePendingAuthMode } =
+    useStore()
   const locale = state.locale
   const [mode, setMode] = useState<'welcome' | 'register' | 'login'>('welcome')
   const [channel, setChannel] = useState<AuthChannel>('phone')
@@ -34,9 +36,12 @@ export function AuthFlow({ resetToken = 0 }: { resetToken?: number }) {
   const [showRegisterCta, setShowRegisterCta] = useState(false)
 
   useEffect(() => {
-    setMode('welcome')
+    const pending = consumePendingAuthMode()
+    setMode(pending ?? 'welcome')
     setError('')
     setShowRegisterCta(false)
+    // Only remount/reset when homeTick / resetToken changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resetToken])
 
   const contactValue = () => {
@@ -92,38 +97,43 @@ export function AuthFlow({ resetToken = 0 }: { resetToken?: number }) {
   return (
     <div>
       {mode === 'welcome' ? (
-        <section className="bg-[linear-gradient(165deg,#EEF3FA_0%,#FFFFFF_38%,#F4F7FB_72%,#EEF3FA_100%)] text-graphite">
-          <div className="mx-auto grid max-w-6xl gap-4 px-4 py-5 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-8 lg:py-8">
+        <section className="relative overflow-hidden bg-[linear-gradient(180deg,#EAF0F8_0%,#F8FAFD_48%,#F4F7FB_100%)] text-graphite">
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden>
+            <LaurelShieldEmblem className="h-[380px] w-[380px] opacity-[0.075]" />
+          </div>
+          <div className="relative mx-auto grid max-w-6xl gap-4 px-4 py-5 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-8 lg:py-6">
             <div className="order-1 lg:order-1">
-              <span className="inline-flex rounded-lg bg-info-soft px-2.5 py-1 text-xs font-semibold text-info-ink">
+              <span className="inline-flex max-w-full rounded-lg bg-info-soft px-2.5 py-1 text-xs font-semibold leading-snug text-info-ink text-balance">
                 {tl(locale, 'badgeOfficial')}
               </span>
               <h1 className="mt-3 text-2xl font-bold tracking-[-0.02em] text-navy sm:text-4xl">{copy.subtitle}</h1>
               <p className="mt-2 max-w-xl text-sm text-muted sm:text-base">{copy.point1}. {copy.point2}.</p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {[tl(locale, 'badgeAccount'), tl(locale, 'badgeTracker'), tl(locale, 'badgeLangs')].map((badge) => (
-                  <span key={badge} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-card px-3 py-1.5 text-xs font-semibold text-graphite">
-                    <Check size={12} className="text-ok" strokeWidth={2.5} />
-                    {badge}
-                  </span>
-                ))}
-              </div>
-              <div className="mt-4 hidden gap-3 lg:grid lg:grid-cols-3">
+              <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                 {(
                   [
-                    { title: tl(locale, 'factDocs'), hint: tl(locale, 'factDocsHint') },
-                    { title: tl(locale, 'factTrack'), hint: tl(locale, 'factTrackHint') },
-                    { title: tl(locale, 'factLangs'), hint: tl(locale, 'factLangsHint') },
+                    { title: tl(locale, 'badgeAccount'), hint: tl(locale, 'badgeAccountHint') },
+                    { title: tl(locale, 'badgeTracker'), hint: tl(locale, 'badgeTrackerHint') },
+                    { title: tl(locale, 'badgeLangs'), hint: tl(locale, 'badgeLangsHint') },
                   ] as const
                 ).map((fact) => (
-                  <div key={fact.title} className="rounded-2xl border border-slate-200/90 bg-card/90 px-3 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-                    <p className="text-sm font-semibold text-graphite">{fact.title}</p>
-                    <p className="mt-0.5 text-xs leading-snug text-muted">{fact.hint}</p>
+                  <div
+                    key={fact.title}
+                    className="rounded-2xl border border-slate-200/90 bg-card px-3 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+                  >
+                    <div className="flex items-start gap-2">
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ok text-white">
+                        <Check size={12} strokeWidth={2.5} />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-graphite">{fact.title}</p>
+                        <p className="mt-0.5 text-xs leading-snug text-muted">{fact.hint}</p>
+                      </div>
+                    </div>
                   </div>
                 ))}
               </div>
             </div>
-            <section className="order-2 rounded-2xl border border-slate-200/90 bg-card p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] lg:order-2 lg:p-5">
+            <section className="order-2 overflow-hidden rounded-2xl border border-slate-200/90 border-t-[3px] border-t-[#C9A24B] bg-card p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] lg:order-2 lg:p-5">
               <h2 className="text-xl font-bold tracking-[-0.02em] text-navy">{ta(locale, 'welcomeTitle')}</h2>
               <p className="mt-1 text-sm text-muted">{tl(locale, 'timeHint')}</p>
               <button
@@ -147,6 +157,14 @@ export function AuthFlow({ resetToken = 0 }: { resetToken?: number }) {
               >
                 <LogIn size={18} />
                 {ta(locale, 'login')}
+              </button>
+              <button
+                type="button"
+                onClick={() => startDemoPreview()}
+                className="mt-2 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#D4B263] bg-[#FFFBF0] px-4 text-base font-semibold text-[#8A6615]"
+              >
+                <Eye size={18} />
+                {tl(locale, 'viewDemoCabinet')}
               </button>
               <ul className="mt-4 space-y-2.5 border-t border-slate-100 pt-3">
                 <li className="flex items-start gap-2 text-xs leading-snug text-muted">
@@ -290,24 +308,43 @@ export function SignedInHome() {
 
   return (
     <div>
-      <section className="bg-[linear-gradient(165deg,#EEF3FA_0%,#FFFFFF_38%,#F4F7FB_72%,#EEF3FA_100%)] text-graphite">
-        <div className="mx-auto grid max-w-6xl gap-4 px-4 py-5 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-8 lg:py-8">
+      <section className="relative overflow-hidden bg-[linear-gradient(180deg,#EAF0F8_0%,#F8FAFD_48%,#F4F7FB_100%)] text-graphite">
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden>
+          <LaurelShieldEmblem className="h-[380px] w-[380px] opacity-[0.075]" />
+        </div>
+        <div className="relative mx-auto grid max-w-6xl gap-4 px-4 py-5 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-8 lg:py-6">
           <div className="order-1">
-            <span className="inline-flex rounded-lg bg-info-soft px-2.5 py-1 text-xs font-semibold text-info-ink">
+            <span className="inline-flex max-w-full rounded-lg bg-info-soft px-2.5 py-1 text-xs font-semibold leading-snug text-info-ink text-balance">
               {tl(locale, 'badgeOfficial')}
             </span>
             <h1 className="mt-3 text-2xl font-bold tracking-[-0.02em] text-navy sm:text-4xl">{copy.subtitle}</h1>
             <p className="mt-2 max-w-xl text-sm text-muted sm:text-base">{t(locale, 'signedInHomeHint')}</p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {[tl(locale, 'badgeAccount'), tl(locale, 'badgeTracker'), tl(locale, 'badgeLangs')].map((badge) => (
-                <span key={badge} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-card px-3 py-1.5 text-xs font-semibold text-graphite">
-                  <Check size={12} className="text-ok" strokeWidth={2.5} />
-                  {badge}
-                </span>
+            <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+              {(
+                [
+                  { title: tl(locale, 'badgeAccount'), hint: tl(locale, 'badgeAccountHint') },
+                  { title: tl(locale, 'badgeTracker'), hint: tl(locale, 'badgeTrackerHint') },
+                  { title: tl(locale, 'badgeLangs'), hint: tl(locale, 'badgeLangsHint') },
+                ] as const
+              ).map((fact) => (
+                <div
+                  key={fact.title}
+                  className="rounded-2xl border border-slate-200/90 bg-card px-3 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+                >
+                  <div className="flex items-start gap-2">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ok text-white">
+                      <Check size={12} strokeWidth={2.5} />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-graphite">{fact.title}</p>
+                      <p className="mt-0.5 text-xs leading-snug text-muted">{fact.hint}</p>
+                    </div>
+                  </div>
+                </div>
               ))}
             </div>
           </div>
-          <section className="order-2 rounded-2xl border border-slate-200/90 bg-card p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] lg:p-5">
+          <section className="order-2 overflow-hidden rounded-2xl border border-slate-200/90 border-t-[3px] border-t-[#C9A24B] bg-card p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] lg:p-5">
             <h2 className="text-xl font-bold tracking-[-0.02em] text-navy">{ta(locale, 'welcomeTitle')}</h2>
             {familyCase ? (
               <p className="mt-2 text-sm font-semibold tabular-nums text-info">
@@ -333,7 +370,6 @@ export function SignedInHome() {
                 <span>{tl(locale, 'trustSafe')}</span>
               </li>
             </ul>
-            <p className="mt-3 text-xs text-muted">{tl(locale, 'privacyShort')}</p>
           </section>
         </div>
       </section>

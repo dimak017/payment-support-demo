@@ -1,12 +1,19 @@
 import type { Locale } from '../types'
 
 const ru = {
-  badgeOfficial: 'Официальное сопровождение выплат',
-  badgeAccount: 'На ваш личный счёт',
-  badgeTracker: 'Конфиденциально',
-  badgeLangs: 'Без приезда в РФ',
+  badgeOfficial: 'С 2023 года помогаем семьям',
+  badgeAccount: 'На личный счёт',
+  badgeAccountHint: 'Выплаты приходят на счёт семьи',
+  badgeTracker: 'Трекер как посылка',
+  badgeTrackerHint: 'Этапы и уведомления по делу',
+  badgeLangs: 'RU · FR · EN · MG',
+  badgeLangsHint: 'Язык семьи и куратора',
   timeHint: 'Займёт 2 минуты · телефон или email',
   privacyShort: 'Ваши данные видите только вы и ваш куратор',
+  viewDemoCabinet: 'Посмотреть пример кабинета',
+  legalTitle: 'Правовое сопровождение и доверенность',
+  legalBody:
+    'Оформление у нотариуса или в консульстве РФ офлайн → скан в кабинет → счёт на имя семьи в банке РФ; деньги напрямую семье.',
   howTitle: 'Как это работает — 4 простых шага',
   how1Title: 'Регистрация',
   how1Body: 'Телефон или email — затем короткая\u00A0анкета',
@@ -41,19 +48,26 @@ const ru = {
   factTrackHint: 'Этапы и уведомления',
   factLangs: 'RU · FR · EN · MG',
   factLangsHint: 'Язык семьи и куратора',
-  trustConsult: 'Первая консультация бесплатно',
+  trustConsult: 'С 2023 года · первая консультация бесплатно',
   trustSafe: 'Демо не хранит реальные паспорта',
 } as const
 
 export type LandingKey = keyof typeof ru
 
 const fr: Record<LandingKey, string> = {
-  badgeOfficial: 'Accompagnement officiel des versements',
-  badgeAccount: 'Sur votre compte personnel',
-  badgeTracker: 'Confidentiel',
-  badgeLangs: 'Sans venir en Russie',
+  badgeOfficial: 'Nous aidons les familles depuis 2023',
+  badgeAccount: 'Sur le compte personnel',
+  badgeAccountHint: 'Les versements arrivent sur le compte de la famille',
+  badgeTracker: 'Suivi comme un colis',
+  badgeTrackerHint: 'Étapes et notifications du dossier',
+  badgeLangs: 'RU · FR · EN · MG',
+  badgeLangsHint: 'Langue de la famille et du conseiller',
   timeHint: 'Environ 2 minutes · téléphone ou e-mail',
   privacyShort: 'Vos données ne sont visibles que par vous et votre conseiller',
+  viewDemoCabinet: 'Voir un exemple d’espace',
+  legalTitle: 'Accompagnement juridique et procuration',
+  legalBody:
+    'Chez le notaire ou au consulat de Russie hors ligne → scan dans l’espace → compte au nom de la famille en banque russe ; l’argent va directement à la famille.',
   howTitle: 'Comment ça marche — 4 étapes simples',
   how1Title: 'Inscription',
   how1Body: 'Téléphone ou e-mail. Puis un court questionnaire.',
@@ -88,17 +102,24 @@ const fr: Record<LandingKey, string> = {
   factTrackHint: 'Étapes et notifications',
   factLangs: 'RU · FR · EN · MG',
   factLangsHint: 'Langue de la famille et du conseiller',
-  trustConsult: 'Première consultation gratuite',
+  trustConsult: 'Depuis 2023 · première consultation gratuite',
   trustSafe: 'La démo ne stocke pas de vrais passeports',
 }
 
 const en: Record<LandingKey, string> = {
-  badgeOfficial: 'Official payment support',
-  badgeAccount: 'To your personal account',
-  badgeTracker: 'Confidential',
-  badgeLangs: 'No travel to Russia',
+  badgeOfficial: 'Helping families since 2023',
+  badgeAccount: 'To a personal account',
+  badgeAccountHint: 'Payments go to the family’s own account',
+  badgeTracker: 'Tracker like a parcel',
+  badgeTrackerHint: 'Case stages and notices',
+  badgeLangs: 'RU · FR · EN · MG',
+  badgeLangsHint: 'Family and officer language',
   timeHint: 'About 2 minutes · phone or email',
   privacyShort: 'Only you and your case officer can see your data',
+  viewDemoCabinet: 'View a sample cabinet',
+  legalTitle: 'Legal support and power of attorney',
+  legalBody:
+    'Offline at a notary or RF consulate → scan into the cabinet → account in the family’s name at a Russian bank; money goes directly to the family.',
   howTitle: 'How it works — 4 simple steps',
   how1Title: 'Registration',
   how1Body: 'Phone or email. Then a short form.',
@@ -133,17 +154,24 @@ const en: Record<LandingKey, string> = {
   factTrackHint: 'Steps and notices',
   factLangs: 'RU · FR · EN · MG',
   factLangsHint: 'Family and officer language',
-  trustConsult: 'First consultation is free',
+  trustConsult: 'Since 2023 · first consultation is free',
   trustSafe: 'The demo does not store real passports',
 }
 
 const mg: Record<LandingKey, string> = {
-  badgeOfficial: 'Fanohanana ofisialy amin’ny vola',
-  badgeAccount: 'Amin’ny kaontinao manokana',
-  badgeTracker: 'Tsiambaratelo',
-  badgeLangs: 'Tsy mila miditra any Rosia',
+  badgeOfficial: 'Manampy fianakaviana hatramin’ny 2023',
+  badgeAccount: 'Amin’ny kaonty manokana',
+  badgeAccountHint: 'Tonga amin’ny kaontin’ny fianakaviana ny vola',
+  badgeTracker: 'Fanaraha-maso toy ny fonosana',
+  badgeTrackerHint: 'Dingana sy fampahafantarana momba ny raharaha',
+  badgeLangs: 'RU · FR · EN · MG',
+  badgeLangsHint: 'Fitenin’ny fianakaviana sy mpanolotsaina',
   timeHint: 'Tokony 2 minitra · telefaonina na email',
   privacyShort: 'Ianao sy ny mpanolotsainao ihany no mahita ny angonanao',
+  viewDemoCabinet: 'Jereo ohatra iray amin’ny efitra',
+  legalTitle: 'Fanohanana ara-dalàna sy fanomezam-pahefana',
+  legalBody:
+    'Any amin’ny notera na konsolata Rosiana ivelan’ny aterineto → scan ao amin’ny efitra → kaonty amin’ny anaran’ny fianakaviana any amin’ny banky Rosiana; mivantana amin’ny fianakaviana ny vola.',
   howTitle: 'Ahoana no fandehany — dingana 4 tsotra',
   how1Title: 'Fisoratana anarana',
   how1Body: 'Telefaonina na email. Avy eo taratasy fohy.',
@@ -178,7 +206,7 @@ const mg: Record<LandingKey, string> = {
   factTrackHint: 'Dingana sy fampahafantarana',
   factLangs: 'RU · FR · EN · MG',
   factLangsHint: 'Fitenin’ny fianakaviana sy mpanolotsaina',
-  trustConsult: 'Maimaim-poana ny konsultasiona voalohany',
+  trustConsult: 'Hatramin’ny 2023 · maimaim-poana ny konsultasiona voalohany',
   trustSafe: 'Tsy mitahiry pasipaoro tena izy ny demo',
 }
 

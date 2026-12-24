@@ -51,8 +51,12 @@ interface StoreValue {
   completeQuestionnaire: (profile: FamilyProfile) => void
   updateFamilyProfile: (profile: FamilyProfile) => void
   logoutFamily: () => void
-  startPreview: (caseId: string) => void
+  startPreview: (caseId: string, kind?: 'admin' | 'demo') => void
+  startDemoPreview: () => void
   stopPreview: () => void
+  pendingAuthMode: 'register' | 'login' | null
+  consumePendingAuthMode: () => 'register' | 'login' | null
+  exitDemoToRegister: () => void
 }
 
 const StoreContext = createContext<StoreValue | null>(null)
@@ -64,6 +68,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [today, setToday] = useState(() => new Date().toISOString().slice(0, 10))
   const [homeSurface, setHomeSurface] = useState(false)
   const [homeTick, setHomeTick] = useState(0)
+  const [pendingAuthMode, setPendingAuthMode] = useState<'register' | 'login' | null>(null)
 
   useEffect(() => {
     caseRepository.save(state)
@@ -182,13 +187,39 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setHomeSurface(false)
         commit((prev) => repo.logoutFamily(prev))
       },
-      startPreview: (caseId) => {
+      startPreview: (caseId, kind = 'admin') => {
         setHomeSurface(false)
-        commit((prev) => repo.startPreview(prev, caseId))
+        commit((prev) => repo.startPreview(prev, caseId, kind))
       },
-      stopPreview: () => commit((prev) => repo.stopPreview(prev)),
+      startDemoPreview: () => {
+        setPendingAuthMode(null)
+        setHomeSurface(false)
+        commit((prev) => repo.startPreview(prev, 'case-mdg-014', 'demo'))
+      },
+      stopPreview: () => {
+        const kind = state.session.previewKind
+        commit((prev) => repo.stopPreview(prev))
+        if (kind === 'demo') {
+          setHomeSurface(true)
+          setHomeTick((tick) => tick + 1)
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+        }
+      },
+      pendingAuthMode,
+      consumePendingAuthMode: () => {
+        const mode = pendingAuthMode
+        if (mode) setPendingAuthMode(null)
+        return mode
+      },
+      exitDemoToRegister: () => {
+        commit((prev) => repo.stopPreview(prev))
+        setPendingAuthMode('register')
+        setHomeSurface(true)
+        setHomeTick((tick) => tick + 1)
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      },
     }
-  }, [state, today, localeManual, homeSurface, homeTick])
+  }, [state, today, localeManual, homeSurface, homeTick, pendingAuthMode])
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
 }

@@ -42,6 +42,7 @@ export class LocalStorageCaseRepository implements CaseRepository {
         session: {
           accountId: parsed.session?.accountId ?? null,
           previewCaseId: parsed.session?.previewCaseId ?? null,
+          previewKind: parsed.session?.previewKind ?? (parsed.session?.previewCaseId ? 'admin' : null),
           questionnaireStep: parsed.session?.questionnaireStep ?? 1,
         },
         settings: {
@@ -98,7 +99,7 @@ export function setRole(state: AppState, role: Role): AppState {
   return {
     ...state,
     role,
-    session: { ...state.session, previewCaseId: null },
+    session: { ...state.session, previewCaseId: null, previewKind: null },
   }
 }
 
@@ -596,7 +597,7 @@ export function authenticateFamily(
       state: {
         ...state,
         selectedCaseId: match.caseId,
-        session: { accountId: match.id, previewCaseId: null, questionnaireStep: 1 },
+        session: { accountId: match.id, previewCaseId: null, previewKind: null, questionnaireStep: 1 },
       },
     }
   }
@@ -618,7 +619,7 @@ export function authenticateFamily(
     state: {
       ...state,
       accounts: [...state.accounts, account],
-      session: { accountId: account.id, previewCaseId: null, questionnaireStep: 1 },
+      session: { accountId: account.id, previewCaseId: null, previewKind: null, questionnaireStep: 1 },
     },
   }
 }
@@ -635,6 +636,7 @@ export function loginByTrack(state: AppState, trackNumber: string): { state: App
       session: {
         accountId: account.id,
         previewCaseId: null,
+        previewKind: null,
         questionnaireStep: 1,
       },
     },
@@ -681,7 +683,13 @@ export function completeQuestionnaire(state: AppState): AppState {
   return {
     ...createdState,
     accounts: createdState.accounts.map((item) => (item.id === account.id ? { ...item, caseId, profile } : item)),
-    session: { ...createdState.session, accountId: account.id, previewCaseId: null, questionnaireStep: 1 },
+    session: {
+      ...createdState.session,
+      accountId: account.id,
+      previewCaseId: null,
+      previewKind: null,
+      questionnaireStep: 1,
+    },
   }
 }
 
@@ -723,19 +731,20 @@ export function logoutFamily(state: AppState): AppState {
   }
 }
 
-export function startPreview(state: AppState, caseId: string): AppState {
+export function startPreview(state: AppState, caseId: string, kind: 'admin' | 'demo' = 'admin'): AppState {
   return {
     ...state,
     role: 'family',
     selectedCaseId: caseId,
-    session: { ...state.session, previewCaseId: caseId },
+    session: { ...state.session, previewCaseId: caseId, previewKind: kind },
   }
 }
 
 export function stopPreview(state: AppState): AppState {
+  const kind = state.session.previewKind
   return {
     ...state,
-    role: 'admin',
-    session: { ...state.session, previewCaseId: null },
+    role: kind === 'demo' ? 'family' : 'admin',
+    session: { ...state.session, previewCaseId: null, previewKind: null },
   }
 }

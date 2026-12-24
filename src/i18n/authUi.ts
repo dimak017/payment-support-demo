@@ -63,6 +63,10 @@ const ru = {
   privacy: 'Ваши данные видите только вы и ваш куратор. В демо-прототипе данные хранятся локально в вашем браузере — не вводите настоящие паспортные данные.',
   previewBar: 'Режим просмотра администратором',
   previewBack: 'Вернуться в админку',
+  demoBar:
+    'Это демонстрационный пример дела. После регистрации у вашей семьи будет свой личный закрытый кабинет.',
+  demoBackHome: 'Назад на главную',
+  demoRegister: 'Зарегистрироваться',
   countryCode: 'Код страны',
   madagascar: 'Мадагаскар',
   cameroon: 'Камерун',
@@ -137,6 +141,10 @@ const fr: Record<AuthUiKey, string> = {
   privacy: 'Vos données ne sont visibles que par vous et votre conseiller. Dans ce prototype démo, elles restent dans votre navigateur — n’entrez pas de vraies données de passeport.',
   previewBar: 'Mode aperçu administrateur',
   previewBack: 'Retour à l’administration',
+  demoBar:
+    'Ceci est un exemple de dossier de démonstration. Après l’inscription, votre famille aura son propre espace privé.',
+  demoBackHome: 'Retour à l’accueil',
+  demoRegister: 'S’inscrire',
   countryCode: 'Indicatif',
   madagascar: 'Madagascar',
   cameroon: 'Cameroun',
@@ -209,6 +217,10 @@ const en: Record<AuthUiKey, string> = {
   privacy: 'Only you and your case officer can see your data. In this demo prototype the data stays in your browser — do not enter real passport details.',
   previewBar: 'Administrator preview mode',
   previewBack: 'Back to admin',
+  demoBar:
+    'This is a sample demonstration case. After registration your family will have its own private cabinet.',
+  demoBackHome: 'Back to home',
+  demoRegister: 'Register',
   countryCode: 'Country code',
   madagascar: 'Madagascar',
   cameroon: 'Cameroon',
@@ -281,6 +293,10 @@ const mg: Record<AuthUiKey, string> = {
   privacy: 'Ianao sy ny mpanolotsainao ihany no mahita ny angonanao. Amin’ity prototype demo ity, mijanona ao amin’ny navigateur ny angona — aza mampiditra pasipaoro tena izy.',
   previewBar: 'Fijerena ataon’ny mpitantana',
   previewBack: 'Hiverina amin’ny fitantanana',
+  demoBar:
+    'Ohatra amin’ny raharaha fampisehoana ity. Aorian’ny fisoratana anarana dia hanana efitra manokana mihidy ny fianakavianao.',
+  demoBackHome: 'Hiverina amin’ny pejy fandraisana',
+  demoRegister: 'Hisoratra anarana',
   countryCode: 'Kaody firenena',
   madagascar: 'Madagasikara',
   cameroon: 'Kamerona',

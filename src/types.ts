@@ -174,9 +174,12 @@ export interface FamilyAccount {
   profile: FamilyProfile
 }
 
+export type PreviewKind = 'admin' | 'demo'
+
 export interface SessionState {
   accountId: string | null
   previewCaseId: string | null
+  previewKind: PreviewKind | null
   questionnaireStep: 1 | 2 | 3
 }
 
@@ -220,6 +223,7 @@ export const EMPTY_PROFILE: FamilyProfile = {
 export const EMPTY_SESSION: SessionState = {
   accountId: null,
   previewCaseId: null,
+  previewKind: null,
   questionnaireStep: 1,
 }
 
