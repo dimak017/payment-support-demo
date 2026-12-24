@@ -1,0 +1,20 @@
+{
+  "name": "Центр содействия в получении выплат",
+  "short_name": "Выплаты",
+  "description": "Демо-прототип кабинета семьи и админ-панели. Только тестовые данные.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F4F7FB",
+  "theme_color": "#163A6B",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
