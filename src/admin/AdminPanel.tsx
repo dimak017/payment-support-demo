@@ -1021,7 +1021,7 @@ function SettingsScreen() {
   const save = (next: Settings) => updateSettings(next)
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 pb-20">
       <h1 className="text-2xl font-bold tracking-[-0.02em] text-navy">Настройки</h1>
       <section className="rounded-2xl border border-line bg-card p-4">
         <h2 className="text-lg font-semibold text-navy">Реквизиты компании</h2>
@@ -1044,33 +1044,35 @@ function SettingsScreen() {
       <section className="rounded-2xl border border-line bg-card p-4">
         <h2 className="text-lg font-semibold text-navy">Автоопределение языка по стране</h2>
         <p className="mt-1 text-sm text-muted">
-          Без внешних GeoIP-сервисов. Приоритет: ручной выбор → код страны с сервера или `?country=MG` → часовой пояс и язык браузера → английский.
-          На Timeweb Cloud код страны подставит локальная база на сервере в РФ.
+          Без внешних GeoIP-сервисов. Приоритет: ручной выбор → код страны с сервера или{' '}
+          <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[12px] text-[#163A6B]">?country=MG</code>
+          {' '}→ часовой пояс и язык браузера → английский. На Timeweb Cloud код страны подставит локальная база на сервере в РФ.
         </p>
-        <p className="mt-2 text-sm text-graphite">
+        <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
           Сейчас: {state.locale.toUpperCase()}
           {localeManual ? ' · выбран вручную' : ' · определён автоматически'}
         </p>
-        <div className="mt-3 overflow-x-auto">
-          <table className="min-w-full text-left text-sm">
-            <thead>
-              <tr className="bg-paper">
-                <th className="px-3 py-2">Язык</th>
-                <th className="px-3 py-2">Страны</th>
-              </tr>
-            </thead>
-            <tbody>
-              {COUNTRY_LANGUAGE_GROUPS.map((group) => (
-                <tr key={group.language} className="border-t border-line">
-                  <td className="px-3 py-2 font-semibold text-navy">{group.language.toUpperCase()}</td>
-                  <td className="px-3 py-2">
-                    {group.countries.join(', ')}
-                    <span className="mt-1 block text-muted">{group.note}</span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="mt-3 space-y-2.5">
+          {COUNTRY_LANGUAGE_GROUPS.map((group) => (
+            <div key={group.language} className="rounded-xl border border-slate-200/90 bg-soft/40 px-3 py-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex h-7 min-w-9 items-center justify-center rounded-lg bg-navy px-2 text-xs font-bold text-white">
+                  {group.language.toUpperCase()}
+                </span>
+                <p className="text-sm font-medium text-graphite">{group.note.replace(/\.$/, '')}</p>
+              </div>
+              {group.countries.length > 6 ? (
+                <details className="mt-1.5">
+                  <summary className="cursor-pointer text-[11px] font-semibold text-slate-500">
+                    Страны ({group.countries.length})
+                  </summary>
+                  <p className="mt-1 text-[11px] leading-snug text-slate-500">{group.countries.join(', ')}</p>
+                </details>
+              ) : (
+                <p className="mt-1 text-[11px] leading-snug text-slate-500">{group.countries.join(', ')}</p>
+              )}
+            </div>
+          ))}
         </div>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {[

@@ -9,7 +9,7 @@ const ru = {
   badgeLangs: 'RU · FR · EN · MG',
   badgeLangsHint: 'Язык семьи и куратора',
   timeHint: 'Займёт 2 минуты · телефон или email',
-  privacyShort: 'Ваши данные видите только вы и ваш куратор',
+  privacyShort: 'Ваши данные видите только вы и куратор',
   viewDemoCabinet: 'Посмотреть пример кабинета',
   legalTitle: 'Правовое сопровождение и доверенность',
   legalBody:
@@ -63,7 +63,7 @@ const fr: Record<LandingKey, string> = {
   badgeLangs: 'RU · FR · EN · MG',
   badgeLangsHint: 'Langue de la famille et du conseiller',
   timeHint: 'Environ 2 minutes · téléphone ou e-mail',
-  privacyShort: 'Vos données ne sont visibles que par vous et votre conseiller',
+  privacyShort: 'Visibles seulement par vous et votre conseiller',
   viewDemoCabinet: 'Voir un exemple d’espace',
   legalTitle: 'Accompagnement juridique et procuration',
   legalBody:
@@ -115,7 +115,7 @@ const en: Record<LandingKey, string> = {
   badgeLangs: 'RU · FR · EN · MG',
   badgeLangsHint: 'Family and officer language',
   timeHint: 'About 2 minutes · phone or email',
-  privacyShort: 'Only you and your case officer can see your data',
+  privacyShort: 'Visible only to you and your case officer',
   viewDemoCabinet: 'View a sample cabinet',
   legalTitle: 'Legal support and power of attorney',
   legalBody:
@@ -167,7 +167,7 @@ const mg: Record<LandingKey, string> = {
   badgeLangs: 'RU · FR · EN · MG',
   badgeLangsHint: 'Fitenin’ny fianakaviana sy mpanolotsaina',
   timeHint: 'Tokony 2 minitra · telefaonina na email',
-  privacyShort: 'Ianao sy ny mpanolotsainao ihany no mahita ny angonanao',
+  privacyShort: 'Ianao sy ny mpanolotsaina ihany no mahita',
   viewDemoCabinet: 'Jereo ohatra iray amin’ny efitra',
   legalTitle: 'Fanohanana ara-dalàna sy fanomezam-pahefana',
   legalBody:

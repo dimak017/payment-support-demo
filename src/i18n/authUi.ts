@@ -66,7 +66,9 @@ const ru = {
   demoBar:
     'Это демонстрационный пример дела. После регистрации у вашей семьи будет свой личный закрытый кабинет.',
   demoBackHome: 'Назад на главную',
+  demoBackHomeShort: 'На главную',
   demoRegister: 'Зарегистрироваться',
+  demoRegisterShort: 'Регистрация',
   countryCode: 'Код страны',
   madagascar: 'Мадагаскар',
   cameroon: 'Камерун',
@@ -144,7 +146,9 @@ const fr: Record<AuthUiKey, string> = {
   demoBar:
     'Ceci est un exemple de dossier de démonstration. Après l’inscription, votre famille aura son propre espace privé.',
   demoBackHome: 'Retour à l’accueil',
+  demoBackHomeShort: 'Accueil',
   demoRegister: 'S’inscrire',
+  demoRegisterShort: 'S’inscrire',
   countryCode: 'Indicatif',
   madagascar: 'Madagascar',
   cameroon: 'Cameroun',
@@ -220,7 +224,9 @@ const en: Record<AuthUiKey, string> = {
   demoBar:
     'This is a sample demonstration case. After registration your family will have its own private cabinet.',
   demoBackHome: 'Back to home',
+  demoBackHomeShort: 'Home',
   demoRegister: 'Register',
+  demoRegisterShort: 'Register',
   countryCode: 'Country code',
   madagascar: 'Madagascar',
   cameroon: 'Cameroon',
@@ -296,7 +302,9 @@ const mg: Record<AuthUiKey, string> = {
   demoBar:
     'Ohatra amin’ny raharaha fampisehoana ity. Aorian’ny fisoratana anarana dia hanana efitra manokana mihidy ny fianakavianao.',
   demoBackHome: 'Hiverina amin’ny pejy fandraisana',
+  demoBackHomeShort: 'Fandraisana',
   demoRegister: 'Hisoratra anarana',
+  demoRegisterShort: 'Hisoratra',
   countryCode: 'Kaody firenena',
   madagascar: 'Madagasikara',
   cameroon: 'Kamerona',

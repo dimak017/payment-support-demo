@@ -1,4 +1,4 @@
-import { ChevronDown, Menu, RotateCcw, X } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { AdminPanel } from './admin/AdminPanel'
 import { BrandFooter } from './components/BrandFooter'
@@ -102,73 +102,6 @@ function LanguageSelect() {
   )
 }
 
-function DemoMenu() {
-  const { state, setRole, resetDemo } = useStore()
-  const family = state.role === 'family'
-  const locale = state.locale
-  const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const onDoc = (event: MouseEvent) => {
-      if (!ref.current?.contains(event.target as Node)) setOpen(false)
-    }
-    document.addEventListener('mousedown', onDoc)
-    return () => document.removeEventListener('mousedown', onDoc)
-  }, [])
-
-  return (
-    <div className="relative" ref={ref}>
-      <button
-        type="button"
-        onClick={() => setOpen((value) => !value)}
-        className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
-        aria-label="Демо-меню"
-        aria-expanded={open}
-      >
-        {open ? <X size={16} /> : <Menu size={16} />}
-      </button>
-      {open ? (
-        <div className="absolute right-0 z-40 mt-1.5 w-56 overflow-hidden rounded-xl border border-line bg-card shadow-[0_8px_24px_rgba(15,23,42,0.12)]">
-          <button
-            type="button"
-            onClick={() => {
-              setRole('family')
-              setOpen(false)
-            }}
-            className={`flex w-full px-3 py-2.5 text-left text-sm ${family ? 'bg-soft font-semibold text-navy' : 'text-graphite hover:bg-paper'}`}
-          >
-            {family ? t(locale, 'roleFamily') : 'Кабинет семьи'}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setRole('admin')
-              setOpen(false)
-            }}
-            className={`flex w-full px-3 py-2.5 text-left text-sm ${!family ? 'bg-soft font-semibold text-navy' : 'text-graphite hover:bg-paper'}`}
-          >
-            {family ? t(locale, 'roleAdmin') : 'Админ-панель'}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              if (window.confirm(family ? t(locale, 'resetConfirm') : 'Вернуть все демо-дела к исходному состоянию?')) {
-                resetDemo()
-                setOpen(false)
-              }
-            }}
-            className="flex w-full items-center gap-2 border-t border-line px-3 py-2.5 text-left text-sm text-bad hover:bg-bad-soft"
-          >
-            <RotateCcw size={14} />
-            {family ? t(locale, 'resetDemo') : 'Сбросить демо-данные'}
-          </button>
-        </div>
-      ) : null}
-    </div>
-  )
-}
-
 function Shell() {
   const { state, setRole, resetDemo, stopPreview, exitDemoToRegister } = useStore()
   const locale = state.locale
@@ -189,9 +122,7 @@ function Shell() {
           <BrandHomeButton name={copy.nameShort} tagline={copy.headerTagline} ariaLabel={homeLabel} />
           <div className="flex shrink-0 items-center gap-1.5">
             <LanguageSelect />
-            <div className="md:hidden">
-              <DemoMenu />
-            </div>
+            {/* DemoMenu hamburger removed: Семья | Админ | Сброс already live in the header demo bar on all breakpoints. */}
           </div>
         </div>
         <div className="border-t border-white/10 bg-navy-2/40">
@@ -230,21 +161,23 @@ function Shell() {
       {family && demoPreview ? (
         <div className="border-b border-[#E6C97A]/60 bg-[#FFFBF0] px-3 py-2 text-[#8A6615]">
           <div className="mx-auto flex max-w-6xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm font-medium leading-snug">{ta(locale, 'demoBar')}</p>
-            <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-nowrap">
+            <p className="text-[13px] font-medium leading-snug sm:text-sm">{ta(locale, 'demoBar')}</p>
+            <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex sm:flex-nowrap">
               <button
                 type="button"
                 onClick={() => stopPreview()}
-                className="inline-flex h-10 items-center whitespace-nowrap rounded-xl border border-[#D4B263] bg-white px-4 text-sm font-semibold text-[#8A6615]"
+                className="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-xl border border-[#D4B263] bg-white px-3 text-sm font-semibold text-[#8A6615] sm:px-4"
               >
-                {ta(locale, 'demoBackHome')}
+                <span className="sm:hidden">{ta(locale, 'demoBackHomeShort')}</span>
+                <span className="hidden sm:inline">{ta(locale, 'demoBackHome')}</span>
               </button>
               <button
                 type="button"
                 onClick={() => exitDemoToRegister()}
-                className="inline-flex h-10 items-center whitespace-nowrap rounded-xl bg-ok px-4 text-sm font-semibold text-white"
+                className="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-xl bg-ok px-3 text-sm font-semibold text-white sm:px-4"
               >
-                {ta(locale, 'demoRegister')}
+                <span className="sm:hidden">{ta(locale, 'demoRegisterShort')}</span>
+                <span className="hidden sm:inline">{ta(locale, 'demoRegister')}</span>
               </button>
             </div>
           </div>

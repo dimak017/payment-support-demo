@@ -8,6 +8,7 @@ import {
   FileText,
   HelpCircle,
   Landmark,
+  Lock,
   MessageCircle,
   Upload,
   UserRound,
@@ -80,18 +81,21 @@ export function FamilyCabinet() {
       </nav>
       <div className="grid flex-1 gap-4 px-4 pb-28 pt-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:pb-6">
         <div>
-        <p className="mb-3 rounded-2xl border border-remain-line bg-remain px-4 py-2 text-sm text-navy lg:text-base">{tl(locale, 'privacyShort')}</p>
+        <p className="mb-3 flex items-center gap-1.5 text-xs text-slate-600">
+          <Lock size={12} className="shrink-0 text-slate-500" aria-hidden />
+          <span className="truncate">{tl(locale, 'privacyShort')}</span>
+        </p>
         <div className="mb-4 flex items-center justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <p className="text-sm font-semibold tracking-wide text-info">{selectedCase.trackNumber}</p>
-            <h1 className="text-xl font-bold tracking-[-0.02em] text-navy sm:text-3xl">{selectedCase.familyName}</h1>
+            <h1 className="truncate text-xl font-bold tracking-[-0.02em] text-navy sm:text-3xl">{selectedCase.familyName}</h1>
           </div>
           <button
             type="button"
             onClick={() => setProfileOpen(true)}
-            className="inline-flex min-h-12 items-center gap-2 rounded-2xl border-2 border-navy px-4 text-base font-semibold text-navy"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-slate-300 px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
           >
-            <UserRound size={18} />
+            <UserRound size={16} />
             {ta(locale, 'profile')}
           </button>
         </div>
@@ -122,12 +126,12 @@ export function FamilyCabinet() {
           </div>
         </aside>
       </div>
-      <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-card safe-bottom lg:hidden">
-        <div className="mx-auto grid max-w-6xl grid-cols-4 gap-1 px-2 pt-2">
-          <TabButton active={tab === 'status'} icon={<Landmark size={22} />} label={tf(locale, 'tabStatus')} onClick={() => setTab('status')} />
-          <TabButton active={tab === 'documents'} icon={<FileText size={22} />} label={tf(locale, 'tabDocuments')} onClick={() => setTab('documents')} />
-          <TabButton active={tab === 'money'} icon={<Wallet size={22} />} label={tf(locale, 'tabMoney')} onClick={() => setTab('money')} />
-          <TabButton active={tab === 'help'} icon={<HelpCircle size={22} />} label={tf(locale, 'tabHelp')} onClick={() => setTab('help')} />
+      <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-card pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden">
+        <div className="mx-auto grid max-w-6xl grid-cols-4 gap-1 px-3 pt-1.5">
+          <TabButton active={tab === 'status'} icon={<Landmark size={20} />} label={tf(locale, 'tabStatus')} onClick={() => setTab('status')} />
+          <TabButton active={tab === 'documents'} icon={<FileText size={20} />} label={tf(locale, 'tabDocuments')} onClick={() => setTab('documents')} />
+          <TabButton active={tab === 'money'} icon={<Wallet size={20} />} label={tf(locale, 'tabMoney')} onClick={() => setTab('money')} />
+          <TabButton active={tab === 'help'} icon={<HelpCircle size={20} />} label={tf(locale, 'tabHelp')} onClick={() => setTab('help')} />
         </div>
       </nav>
     </div>
@@ -193,12 +197,13 @@ function TabButton({
     <button
       type="button"
       onClick={onClick}
-      className={`flex h-12 flex-col items-center justify-center gap-1 rounded-2xl px-0.5 text-[11px] font-semibold leading-tight sm:text-sm ${
+      className={`relative flex h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[11px] font-semibold leading-tight sm:text-sm ${
         active ? 'bg-info-soft text-navy' : 'text-muted'
       }`}
     >
+      {active ? <span className="absolute inset-x-3 top-0 h-0.5 rounded-full bg-[#163A6B]" aria-hidden /> : null}
       {icon}
-      <span>{label}</span>
+      <span className="truncate">{label}</span>
     </button>
   )
 }
@@ -217,10 +222,10 @@ function ActionCard({
     return (
       <section className="mb-4 rounded-2xl border border-ok bg-ok-soft px-4 py-4 shadow-sm">
         <div className="flex items-start gap-3">
-          <span className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-full bg-ok text-white">
-            <Check size={22} />
+          <span className="mt-0.5 box-border flex h-9 w-9 min-h-9 min-w-9 max-h-9 max-w-9 shrink-0 grow-0 basis-9 aspect-square self-start items-center justify-center overflow-hidden rounded-full bg-ok text-white">
+            <Check size={18} className="shrink-0" />
           </span>
-          <div>
+          <div className="min-w-0">
             <p className="text-sm font-semibold uppercase tracking-wide text-ok">{tf(locale, 'actionNow')}</p>
             <h2 className="mt-1 text-xl font-semibold text-graphite">{tf(locale, 'actionNoneTitle')}</h2>
             <p className="mt-1 text-base text-muted">{tf(locale, 'actionNoneBody')}</p>
@@ -249,8 +254,8 @@ function ActionCard({
   return (
     <section className={`mb-4 rounded-2xl border px-4 py-4 shadow-sm ${reshoot ? 'border-bad bg-bad-soft' : 'border-warn-line bg-warn-soft'}`}>
       <div className="flex items-start gap-3">
-        <span className={`mt-0.5 flex h-10 w-10 items-center justify-center rounded-full text-white ${reshoot ? 'bg-bad' : 'bg-warn'}`}>
-          <AlertTriangle size={22} />
+        <span className={`mt-0.5 box-border flex h-9 w-9 min-h-9 min-w-9 max-h-9 max-w-9 shrink-0 grow-0 basis-9 aspect-square self-start items-center justify-center overflow-hidden rounded-full text-white ${reshoot ? 'bg-bad' : 'bg-warn'}`}>
+          <AlertTriangle size={18} className="shrink-0" />
         </span>
         <div className="flex-1">
           <p className={`text-sm font-semibold uppercase tracking-wide ${reshoot ? 'text-bad' : 'text-warn-ink'}`}>{tf(locale, 'actionNow')}</p>
@@ -301,9 +306,9 @@ function StatusTab({ caseFile, locale }: { caseFile: CaseFile; locale: Locale })
           const tone = done ? 'ok' : extra ? 'warn' : current ? 'info' : 'muted'
           return (
             <li key={step.id} className="flex gap-3">
-              <div className="flex w-10 flex-col items-center">
+              <div className="flex w-9 flex-col items-center">
                 <span
-                  className={`flex h-10 w-10 items-center justify-center rounded-full text-white ${
+                  className={`flex h-9 w-9 shrink-0 aspect-square items-center justify-center rounded-full text-white ${
                     tone === 'ok'
                       ? 'bg-ok'
                       : tone === 'warn'

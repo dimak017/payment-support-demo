@@ -42,7 +42,7 @@ export const COUNTRY_LANGUAGE_GROUPS: { language: Locale; countries: string[]; n
   {
     language: 'ru',
     countries: ['RU', 'BY', 'KZ', 'KG', 'TJ', 'UZ', 'AM', 'AZ', 'MD'],
-    note: 'Русскоязычный контур.',
+    note: 'РФ и СНГ.',
   },
   { language: 'en', countries: ['NP', 'IN', 'NG', 'GH', 'KE'], note: 'Остальные страны, включая Непал, Индию, Нигерию, Гану и Кению.' },
 ]

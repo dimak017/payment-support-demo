@@ -101,20 +101,20 @@ export function AuthFlow({ resetToken = 0 }: { resetToken?: number }) {
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden>
             <LaurelShieldEmblem className="h-[340px] w-[340px] opacity-[0.065]" />
           </div>
-          <div className="relative mx-auto grid max-w-6xl gap-4 px-4 py-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-stretch lg:gap-8 lg:py-7">
-            <div className="order-1 flex flex-col justify-between gap-4 lg:order-1">
-              <div className="self-start pt-5">
-                <span className="inline-flex max-w-full self-start rounded-lg bg-info-soft px-2.5 py-1 text-xs font-semibold leading-snug text-info-ink text-balance">
+          <div className="relative mx-auto grid max-w-6xl gap-3 px-4 pt-3 pb-4 lg:grid-cols-[1.15fr_0.85fr] lg:items-stretch lg:gap-8 lg:py-7">
+            <div className="contents lg:order-1 lg:flex lg:flex-col lg:justify-between lg:gap-4">
+              <div className="order-1 self-start lg:order-none lg:pt-5">
+                <span className="inline-flex max-w-full self-start rounded-lg border border-[#163A6B]/20 bg-[#E8F0FA] px-2.5 py-1 text-xs font-semibold leading-snug text-info-ink text-balance">
                   {tl(locale, 'badgeOfficial')}
                 </span>
-                <h1 className="mt-3 text-2xl font-bold leading-[1.12] tracking-[-0.02em] text-navy sm:text-4xl">
+                <h1 className="mt-2.5 text-[26px] font-bold leading-[1.15] tracking-[-0.02em] text-navy sm:mt-3 sm:text-3xl lg:text-4xl lg:leading-[1.12]">
                   {copy.subtitle}
                 </h1>
-                <p className="mt-2 max-w-xl text-sm text-muted sm:text-base">
+                <p className="mt-1.5 max-w-xl text-sm leading-snug text-muted sm:mt-2 sm:text-base sm:leading-normal">
                   {copy.point1}. {copy.point2}.
                 </p>
               </div>
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+              <div className="order-3 grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-2.5 lg:order-none">
                 {(
                   [
                     { title: tl(locale, 'badgeAccount'), hint: tl(locale, 'badgeAccountHint') },
@@ -124,10 +124,10 @@ export function AuthFlow({ resetToken = 0 }: { resetToken?: number }) {
                 ).map((fact) => (
                   <div
                     key={fact.title}
-                    className="h-full rounded-2xl border border-slate-200/90 bg-card px-3 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+                    className="h-full rounded-2xl border border-slate-200/90 bg-card px-3 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:py-3"
                   >
                     <div className="flex items-start gap-2">
-                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ok text-white">
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 aspect-square items-center justify-center rounded-full bg-ok text-white">
                         <Check size={12} strokeWidth={2.5} />
                       </span>
                       <div className="min-w-0">
@@ -139,9 +139,9 @@ export function AuthFlow({ resetToken = 0 }: { resetToken?: number }) {
                 ))}
               </div>
             </div>
-            <section className="order-2 flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 border-t-[3px] border-t-[#C9A24B] bg-card p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] lg:order-2">
+            <section className="order-2 flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 border-t-[3px] border-t-[#C9A24B] bg-card p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] lg:order-2 lg:p-5">
               <div>
-                <h2 className="text-xl font-bold tracking-[-0.02em] text-navy">{ta(locale, 'welcomeTitle')}</h2>
+                <h2 className="text-lg font-bold tracking-[-0.02em] text-navy sm:text-xl">{ta(locale, 'welcomeTitle')}</h2>
                 <p className="mt-1 text-sm text-muted">{tl(locale, 'timeHint')}</p>
                 <button
                   type="button"
@@ -149,7 +149,7 @@ export function AuthFlow({ resetToken = 0 }: { resetToken?: number }) {
                     setMode('register')
                     setError('')
                   }}
-                  className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-ok px-4 text-base font-semibold text-white"
+                  className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-ok px-4 text-base font-semibold text-white lg:mt-4 lg:h-12"
                 >
                   <UserPlus size={18} />
                   {ta(locale, 'register')}
@@ -160,7 +160,7 @@ export function AuthFlow({ resetToken = 0 }: { resetToken?: number }) {
                     setMode('login')
                     setError('')
                   }}
-                  className="mt-2 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-navy px-4 text-base font-semibold text-white"
+                  className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-navy px-4 text-base font-semibold text-white lg:h-12"
                 >
                   <LogIn size={18} />
                   {ta(locale, 'login')}
@@ -168,13 +168,13 @@ export function AuthFlow({ resetToken = 0 }: { resetToken?: number }) {
                 <button
                   type="button"
                   onClick={() => startDemoPreview()}
-                  className="mt-2 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#D4B263] bg-[#FFFBF0] px-4 text-base font-semibold text-[#8A6615]"
+                  className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#D4B263] bg-[#FFFBF0] px-4 text-[15px] font-semibold text-[#8A6615] lg:h-12 lg:text-base"
                 >
                   <Eye size={18} />
                   {tl(locale, 'viewDemoCabinet')}
                 </button>
               </div>
-              <ul className="mt-4 space-y-2.5 border-t border-slate-100 pt-3">
+              <ul className="mt-3 space-y-2 border-t border-slate-100 pt-2.5 lg:mt-4 lg:space-y-2.5 lg:pt-3">
                 <li className="flex items-start gap-2 text-xs leading-snug text-muted">
                   <ShieldCheck size={14} className="mt-0.5 shrink-0 text-ok" aria-hidden />
                   <span>{tl(locale, 'trustConsult')}</span>
@@ -322,18 +322,20 @@ export function SignedInHome() {
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden>
           <LaurelShieldEmblem className="h-[340px] w-[340px] opacity-[0.065]" />
         </div>
-        <div className="relative mx-auto grid max-w-6xl gap-4 px-4 py-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-stretch lg:gap-8 lg:py-7">
-          <div className="order-1 flex flex-col justify-between gap-4">
-            <div className="self-start pt-5">
-              <span className="inline-flex max-w-full self-start rounded-lg bg-info-soft px-2.5 py-1 text-xs font-semibold leading-snug text-info-ink text-balance">
+        <div className="relative mx-auto grid max-w-6xl gap-3 px-4 pt-3 pb-4 lg:grid-cols-[1.15fr_0.85fr] lg:items-stretch lg:gap-8 lg:py-7">
+          <div className="contents lg:order-1 lg:flex lg:flex-col lg:justify-between lg:gap-4">
+            <div className="order-1 self-start lg:order-none lg:pt-5">
+              <span className="inline-flex max-w-full self-start rounded-lg border border-[#163A6B]/20 bg-[#E8F0FA] px-2.5 py-1 text-xs font-semibold leading-snug text-info-ink text-balance">
                 {tl(locale, 'badgeOfficial')}
               </span>
-              <h1 className="mt-3 text-2xl font-bold leading-[1.12] tracking-[-0.02em] text-navy sm:text-4xl">
+              <h1 className="mt-2.5 text-[26px] font-bold leading-[1.15] tracking-[-0.02em] text-navy sm:mt-3 sm:text-3xl lg:text-4xl lg:leading-[1.12]">
                 {copy.subtitle}
               </h1>
-              <p className="mt-2 max-w-xl text-sm text-muted sm:text-base">{t(locale, 'signedInHomeHint')}</p>
+              <p className="mt-1.5 max-w-xl text-sm leading-snug text-muted sm:mt-2 sm:text-base sm:leading-normal">
+                {t(locale, 'signedInHomeHint')}
+              </p>
             </div>
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <div className="order-3 grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-2.5 lg:order-none">
               {(
                 [
                   { title: tl(locale, 'badgeAccount'), hint: tl(locale, 'badgeAccountHint') },
@@ -343,10 +345,10 @@ export function SignedInHome() {
               ).map((fact) => (
                 <div
                   key={fact.title}
-                  className="h-full rounded-2xl border border-slate-200/90 bg-card px-3 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+                  className="h-full rounded-2xl border border-slate-200/90 bg-card px-3 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:py-3"
                 >
                   <div className="flex items-start gap-2">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ok text-white">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 aspect-square items-center justify-center rounded-full bg-ok text-white">
                       <Check size={12} strokeWidth={2.5} />
                     </span>
                     <div className="min-w-0">
@@ -358,9 +360,9 @@ export function SignedInHome() {
               ))}
             </div>
           </div>
-          <section className="order-2 flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 border-t-[3px] border-t-[#C9A24B] bg-card p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <section className="order-2 flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 border-t-[3px] border-t-[#C9A24B] bg-card p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] lg:order-2 lg:p-5">
             <div>
-              <h2 className="text-xl font-bold tracking-[-0.02em] text-navy">{ta(locale, 'welcomeTitle')}</h2>
+              <h2 className="text-lg font-bold tracking-[-0.02em] text-navy sm:text-xl">{ta(locale, 'welcomeTitle')}</h2>
               {familyCase ? (
                 <p className="mt-2 text-sm font-semibold tabular-nums text-info">
                   {familyCase.trackNumber}
@@ -370,13 +372,13 @@ export function SignedInHome() {
               <button
                 type="button"
                 onClick={() => openCabinet()}
-                className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-ok px-4 text-base font-semibold text-white"
+                className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-ok px-4 text-base font-semibold text-white lg:mt-4 lg:h-12"
               >
                 <LogIn size={18} />
                 {continueForm ? t(locale, 'continueForm') : t(locale, 'openCabinet')}
               </button>
             </div>
-            <ul className="mt-4 space-y-2.5 border-t border-slate-100 pt-3">
+            <ul className="mt-3 space-y-2 border-t border-slate-100 pt-2.5 lg:mt-4 lg:space-y-2.5 lg:pt-3">
               <li className="flex items-start gap-2 text-xs leading-snug text-muted">
                 <ShieldCheck size={14} className="mt-0.5 shrink-0 text-ok" aria-hidden />
                 <span>{tl(locale, 'trustConsult')}</span>
